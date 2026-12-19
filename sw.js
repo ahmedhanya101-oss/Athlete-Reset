@@ -1,6 +1,27 @@
-const CACHE="athlete-reset-cache-v18";
-const FILES=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./assets/exercises/push-up.jpg","./assets/exercises/exercise-library-atlas.webp","./assets/exercises/home-library-sheet.webp","./assets/exercises/home-library-sheet-2.webp","./assets/exercises/home-library-sheet-3.webp"];
-self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);await self.skipWaiting()})()));
-self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith("athlete-reset-cache-")&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
-self.addEventListener("fetch",event=>{if(event.request.method!=="GET"||new URL(event.request.url).origin!==self.location.origin)return;const url=new URL(event.request.url);const freshAsset=[".js",".css",".html"].some(ext=>url.pathname.endsWith(ext))||url.pathname.endsWith("/");
-event.respondWith((async()=>{const cache=await caches.open(CACHE);if(freshAsset){try{const response=await fetch(event.request,{cache:"no-store"});if(response.ok)cache.put(event.request,response.clone());return response}catch(error){return (await cache.match(event.request))||(await cache.match("./index.html"))}}const cached=await cache.match(event.request);if(cached)return cached;try{const response=await fetch(event.request);if(response.ok)cache.put(event.request,response.clone());return response}catch(error){return cache.match("./index.html")}})())});
+const CACHE="athlete-reset-cache-v19";
+const SHELL=["./","./index.html","./styles.css?v=19","./app.js?v=19","./manifest.webmanifest","./icon.svg"];
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ await Promise.allSettled(SHELL.map(path=>cache.add(path)));
+ await self.skipWaiting();
+})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(key=>key.startsWith("athlete-reset-cache-")&&key!==CACHE).map(key=>caches.delete(key)));
+ await self.clients.claim();
+})()));
+self.addEventListener("fetch",event=>{
+ if(event.request.method!=="GET"||new URL(event.request.url).origin!==self.location.origin)return;
+ const url=new URL(event.request.url);
+ const isCode=/\.(js|css|html)$/.test(url.pathname)||url.pathname.endsWith("/");
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  try{
+   const response=await fetch(event.request,{cache:isCode?"no-store":"default"});
+   if(response.ok)cache.put(event.request,response.clone());
+   return response;
+  }catch(error){
+   return (await cache.match(event.request))||(await cache.match("./index.html"))||Response.error();
+  }
+ })());
+});
