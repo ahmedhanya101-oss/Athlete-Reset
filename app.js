@@ -124,28 +124,42 @@ function renderPrepLibraries(){
  };
  ensurePrepHost("warmupLibrary","Warm-up","تسخين قبل بداية الحصة","🔥");
  ensurePrepHost("stretchLibrary","Post-Workout Stretching","استطالة وتهدئة بعد الحصة","🧘");
- const renderCards=(hostId,title,subtitle,catalog,bucket,kind)=>{const host=$("#"+hostId);if(!host)return;host.innerHTML='<div class="home-library-head"><div><b>'+title+'</b><small>'+subtitle+'</small></div><span>'+catalog.length+' تمارين</span></div><div class="home-exercise-grid">'+catalog.map(x=>{const image=(data[bucket]||{})[x.id]||exercisePhoto(x.id);const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة</span><small>أضف صورة التمرين من هاتفك</small></div>';return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.area+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>المدة المقترحة: '+x.duration+'</small><div class="exercise-image-actions"><label class="image-upload-label" for="'+kind+'-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="'+kind+'-image-'+x.id+'" type="file" accept="image/*" data-routine-image="'+bucket+':'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-routine-image-remove="'+bucket+':'+x.id+'">حذف الصورة</button>':'')+'</div></div></article>'}).join("")+'</div>'};
+ const renderCards=(hostId,title,subtitle,catalog,bucket,kind)=>{const host=$("#"+hostId);if(!host)return;host.innerHTML='<div class="home-library-head"><div><b>'+title+'</b><small>'+subtitle+'</small></div><span>'+catalog.length+' تمارين</span></div><div class="home-exercise-grid">'+catalog.map(x=>{const image=(data[bucket]||{})[x.id];const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة '+esc(x.name)+'" loading="lazy">' :homeIllustration({...x,muscle:x.area||"Full Body"});return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.area+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>المدة المقترحة: '+x.duration+'</small><div class="exercise-image-actions"><label class="image-upload-label" for="'+kind+'-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="'+kind+'-image-'+x.id+'" type="file" accept="image/*" data-routine-image="'+bucket+':'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-routine-image-remove="'+bucket+':'+x.id+'">حذف الصورة</button>':'')+'</div></div></article>'}).join("")+'</div>'};
  renderCards("warmupLibrary","تمارين التسخين قبل التمرين","حوالي 8–10 دقائق — نفس المكتبة للبيت والجيم",warmupCatalog,"warmupImages","warmup");
  renderCards("stretchLibrary","تمارين الاستطالة بعد التمرين","حوالي 8–12 دقيقة — نفس المكتبة للبيت والجيم، دون نط أو ألم",stretchCatalog,"stretchImages","stretch");
 }
 
 function homeIllustration(ex){
- const kind=ex.kind||"stand";
+ const key=((ex.id||"")+" "+(ex.name||"")+" "+(ex.how||"")).toLowerCase();
+ let kind=ex.kind||"stand";
+ if(/push|press|fly|dip|plank|mountain|burpee|inchworm/.test(key))kind="floor";
+ if(/squat|leg.press|leg extension|leg curl|deadlift|romanian|lunge|calf|hip thrust|glute bridge/.test(key))kind="squat";
+ if(/row|pulldown|face.pull|curl|kickback|shrug/.test(key))kind="row";
+ if(/arm.circle|wall.slide|shoulder.roll|neck|wrist|stretch|rotation|march|high.knee|leg.swing/.test(key))kind="stand";
+ if(/bird.dog|donkey|fire.hydrant|cat.cow|adductor.rockback/.test(key))kind="floor";
+ if(/bridge|hip.thrust/.test(key))kind="bridge";
+ if(/lunge/.test(key))kind="lunge";
+ if(/plank|mountain|inchworm/.test(key))kind="plank";
+ if(/dip/.test(key))kind="dip";
+ if(/pike/.test(key))kind="pike";
+ if(/incline.push/.test(key))kind="incline";
  const poses={
- floor:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82","M18 54 L8 50"],["M18 50 L43 57 L76 57 L103 57","M43 57 L33 82 L16 82","M76 57 L89 82 L108 82","M18 50 L8 46"]],
- incline:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"],["M18 49 L43 57 L76 57 L103 57","M43 57 L33 82 L16 82","M76 57 L89 82 L108 82"]],
- pike:[["M19 78 L45 55 L73 36 L101 69","M45 55 L26 82","M73 36 L91 25"],["M19 78 L45 55 L73 36 L101 69","M45 55 L26 82","M73 36 L91 25"]],
- squat:[["M62 29 L62 54 L43 66 L34 84","M62 54 L82 66 L94 84","M62 38 L39 48","M62 38 L85 48"],["M62 29 L58 50 L40 64 L35 84","M58 50 L82 64 L96 84","M60 38 L38 48","M60 38 L85 48"]],
- lunge:[["M62 27 L62 49 L44 61 L27 83","M62 49 L86 58 L104 80","M62 36 L39 46","M62 36 L84 46"],["M62 27 L58 49 L40 63 L25 83","M58 49 L88 59 L107 80","M60 36 L38 46","M60 36 L85 46"]],
- bridge:[["M18 70 L40 70 L62 51 L83 57 L105 80","M62 51 L56 81","M83 57 L89 81"],["M18 70 L40 70 L62 42 L83 52 L105 80","M62 42 L56 81","M83 52 L89 81"]],
- plank:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"],["M18 50 L43 57 L76 57 L103 57","M43 57 L33 82 L16 82","M76 57 L89 82 L108 82"]],
- dip:[["M58 29 L58 54 L39 65 L39 83","M58 54 L79 65 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"],["M58 29 L58 49 L39 61 L39 83","M58 49 L79 61 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"]],
- stand:[["M62 29 L62 56 L48 82","M62 56 L77 82","M62 38 L38 50 L30 62","M62 38 L86 50 L94 62"],["M62 29 L62 56 L48 82","M62 56 L77 82","M62 38 L31 42 L23 52","M62 38 L93 42 L101 52"]]
+ floor:[["M18 53 L43 61 L76 61 L103 61","M43 61 L31 82 L16 82","M76 61 L89 81 L108 81","M18 53 L8 49"],["M18 48 L43 56 L76 56 L103 56","M43 56 L31 82 L16 82","M76 56 L89 81 L108 81","M18 48 L8 44"]],
+ incline:[["M18 53 L43 61 L76 61 L103 61","M43 61 L31 82 L16 82","M76 61 L89 81 L108 81"],["M18 48 L43 56 L76 56 L103 56","M43 56 L31 82 L16 82","M76 56 L89 81 L108 81"]],
+ pike:[["M18 78 L43 55 L73 34 L101 68","M43 55 L25 82","M73 34 L91 24"],["M18 78 L43 55 L73 34 L101 68","M43 55 L25 82","M73 34 L91 24"]],
+ squat:[["M62 27 L62 51 L45 64 L34 84","M62 51 L80 64 L94 84","M62 37 L39 47 L30 60","M62 37 L85 47 L94 60"],["M62 27 L57 48 L39 63 L34 84","M57 48 L83 63 L98 84","M60 36 L39 46 L30 59","M60 36 L84 46 L95 59"]],
+ lunge:[["M62 27 L62 49 L44 61 L26 83","M62 49 L86 58 L105 80","M62 36 L39 46 L31 58","M62 36 L84 46 L93 58"],["M62 27 L57 48 L39 63 L25 83","M57 48 L88 59 L107 80","M60 36 L38 46 L30 58","M60 36 L85 46 L95 58"]],
+ bridge:[["M15 70 L39 70 L62 52 L83 57 L107 80","M62 52 L56 81","M83 57 L91 81"],["M15 70 L39 70 L62 40 L83 51 L107 80","M62 40 L56 81","M83 51 L91 81"]],
+ plank:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"],["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"]],
+ dip:[["M58 28 L58 51 L39 64 L39 83","M58 51 L79 64 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"],["M58 28 L58 45 L39 59 L39 83","M58 45 L79 59 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"]],
+ row:[["M62 28 L55 53 L39 63 L30 82","M55 53 L78 63 L94 82","M58 37 L39 45 L28 55","M58 37 L79 43 L91 53"],["M62 28 L55 53 L39 63 L30 82","M55 53 L78 63 L94 82","M58 37 L44 52 L57 57","M58 37 L73 52 L59 57"]],
+ stand:[["M62 27 L62 54 L48 82","M62 54 L77 82","M62 37 L39 49 L30 62","M62 37 L85 49 L94 62"],["M62 27 L62 54 L48 82","M62 54 L77 82","M62 37 L31 42 L23 52","M62 37 L93 42 L101 52"]]
  };
- const frames=poses[kind]||poses.stand;
- const highlight=({Chest:[48,49],Back:[75,48],Shoulders:[61,38],Arms:[37,51],Legs:[55,70],Glutes:[74,58],Calves:[83,76],Abs:[62,53],"Forearms":[37,58],"Full Body":[62,52]})[ex.muscle]||[62,52];
- const figure=(parts,dx)=>'<g transform="translate('+dx+',0)"><circle cx="62" cy="18" r="10" class="anatomy-head"/><path d="M53 30 Q62 26 71 30 L76 53 Q62 61 48 53 Z" class="anatomy-torso"/><path d="'+parts.join(" ")+'" class="anatomy-limbs"/><g class="anatomy-joints"><circle cx="62" cy="30" r="4"/><circle cx="62" cy="54" r="4"/><circle cx="43" cy="62" r="3"/><circle cx="76" cy="62" r="3"/></g><ellipse cx="'+highlight[0]+'" cy="'+highlight[1]+'" rx="10" ry="7" class="anatomy-target"/></g>';
- return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم توضيحي لوضعيتي البداية والنهاية لتمرين '+esc(ex.name)+'"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g><path class="anatomy-arrow" d="M166 59h26m-8 -7 8 7 -8 7"/></svg>';
+ const frames=poses[kind]||poses.stand, muscle=ex.muscle||ex.area||"Full Body";
+ const target=({Chest:[62,43],Back:[77,48],Shoulders:[62,34],Arms:[42,51],Legs:[76,72],Glutes:[78,60],Calves:[88,76],Abs:[62,53],Forearms:[39,57],"Full Body":[62,52],Hips:[76,60],"Inner Thighs":[68,72],Abdominals:[62,52],Neck:[62,22],"Side Body":[72,43],Ankles:[88,82]})[muscle]||[62,52];
+ const figure=(parts,dx)=>'<g transform="translate('+dx+',0)"><circle cx="62" cy="17" r="9" class="anatomy-head"/><path d="M55 29 Q62 26 69 29 L73 51 Q62 57 51 51 Z" class="anatomy-torso"/><path d="'+parts.join(" ")+'" class="anatomy-limbs"/><g class="anatomy-joints"><circle cx="62" cy="29" r="3.5"/><circle cx="62" cy="51" r="3.5"/></g><ellipse cx="'+target[0]+'" cy="'+target[1]+'" rx="9" ry="6" class="anatomy-target"/></g>';
+ const arrow=/hold|stretch|wall.sit/.test(key)?'<path class="anatomy-arrow" d="M166 62h25"/>':'<path class="anatomy-arrow" d="M166 62h26m-8 -7 8 7 -8 7"/>';
+ return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم تشريحي توضيحي لتمرين '+esc(ex.name)+'، وضعية البداية والنهاية"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g>'+arrow+'</svg>';
 }
 const homeImageTiles={"wide-push-up":2,"incline-push-up":4,"superman":17,"bird-dog":16,"pike-push-up":6,"close-push-up":3,"chair-dip":26,"bodyweight-squat":7,"reverse-lunge":11,"donkey-kick":15,"calf-raise":14,"single-leg-calf":14,"plank":18,"mountain-climber":20,"wall-sit":27};
 function renderHomeLibrary(){
@@ -154,8 +168,8 @@ function renderHomeLibrary(){
  const items=homeCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
  host.hidden=selectedMode!=="Home";
  host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>أضف صورتك الخاصة لكل تمرين من هاتفك</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>{
- const image=data.homeImages[x.id]||exercisePhoto(x.id);
- const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة تمرين '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة لهذا التمرين</span><small>يمكنك إضافة صورة من هاتفك</small></div>';
+ const image=data.homeImages[x.id];
+ const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة تمرين '+esc(x.name)+'" loading="lazy">':homeIllustration(x);
  return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><div class="exercise-image-actions"><label class="secondary-btn image-upload-label" for="home-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="home-image-'+x.id+'" type="file" accept="image/*" data-home-image="'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-home-image-remove="'+x.id+'">حذف الصورة</button>':'')+'</div><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>';
  }).join("")+'</div>';
 }
@@ -165,8 +179,8 @@ function renderGymLibrary(){
  const items=gymCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
  host.hidden=selectedMode!=="Gym";
  host.innerHTML=selectedMode!=="Gym"?"":'<div class="home-library-head"><div><b>مكتبة تمارين الجيم</b><small>تمارين بالأوزان والأجهزة — أضف صورك الخاصة</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>{
- const image=data.gymImages[x.id]||exercisePhoto(x.id);
- const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة تمرين '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة لهذا التمرين</span><small>أضف صورة التمرين من هاتفك</small></div>';
+ const image=data.gymImages[x.id];
+ const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة تمرين '+esc(x.name)+'" loading="lazy">':homeIllustration(x);
  return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+' تكرار</small><div class="exercise-image-actions"><label class="secondary-btn image-upload-label" for="gym-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="gym-image-'+x.id+'" type="file" accept="image/*" data-exercise-image="gym:'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-exercise-image-remove="gym:'+x.id+'">حذف الصورة</button>':'')+'</div><button class="primary-btn home-add-btn" data-gym-add="'+x.id+'">＋ أضف لتماريني</button></div></article>';
  }).join("")+'</div>';
 }
