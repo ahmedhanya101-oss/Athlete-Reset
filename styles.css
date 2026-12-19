@@ -56,3 +56,6 @@
 #gymLibrary .home-exercise-copy{display:flex;flex-direction:column;gap:10px}
 #gymLibrary .home-exercise-copy p{line-height:1.8}
 #gymLibrary .image-placeholder{min-height:170px}
+
+/* Warm-up and post-workout stretching libraries */
+.prep-section{margin:16px 0 22px;padding:15px;border:1px solid #24505a;border-radius:17px;background:linear-gradient(145deg,#102a31,#0a1c22)}.prep-section-title{display:flex;align-items:center;gap:10px;margin-bottom:8px}.prep-section-title>span{font-size:24px}.prep-section-title b{display:block;font-size:15px}.prep-section-title small{display:block;color:var(--muted);font-size:10px}.prep-section .home-exercise-grid{margin-top:10px}.prep-section .home-exercise-copy p{min-height:0}.prep-section .home-exercise-card{background:#0a1c22}
