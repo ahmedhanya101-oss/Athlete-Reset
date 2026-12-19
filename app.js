@@ -29,6 +29,8 @@ const homeCatalog=[
 {id:"plank",name:"Plank",muscle:"Abs",sets:3,reps:30,rest:45,kind:"plank",how:"استند على الساعدين وأطراف القدمين، حافظ على الجسم مستقيمًا وشد البطن.",tip:"30 ثانية كبداية؛ التكرارات هنا بالثواني."},
 {id:"crunch",name:"Crunch",muscle:"Abs",sets:3,reps:15,rest:40,kind:"floor",how:"استلقِ مع ثني الركبتين، ارفع الكتفين قليلًا باتجاه الحوض ثم انزل ببطء.",tip:"لا تسحب الرقبة بيديك."},
 {id:"dead-bug",name:"Dead Bug",muscle:"Abs",sets:3,reps:10,rest:40,kind:"floor",how:"استلقِ وارفع الذراعين والركبتين، مد الذراع والساق العكسية ببطء مع تثبيت أسفل الظهر.",tip:"10 تكرارات لكل جانب."},
+{id:"wrist-curl",name:"Wrist Curl",muscle:"Forearms",sets:3,reps:15,rest:35,kind:"stand",how:"اجلس وضع الساعد على الفخذ وراحة اليد لأعلى، ارفع زجاجة ماء خفيفة بالرسغ ثم انزل ببطء.",tip:"حرّك الرسغ فقط واستخدم وزنًا خفيفًا."},
+{id:"reverse-wrist-curl",name:"Reverse Wrist Curl",muscle:"Forearms",sets:3,reps:12,rest:35,kind:"stand",how:"اسند الساعد على الفخذ وراحة اليد لأسفل، ارفع ظهر اليد لأعلى ثم انزل بتحكم باستخدام زجاجة خفيفة.",tip:"توقف إذا شعرت بألم في الرسغ."},
 {id:"mountain-climber",name:"Mountain Climbers",muscle:"Full Body",sets:3,reps:20,rest:45,kind:"plank",how:"ابدأ بوضع الضغط، قرّب ركبة نحو الصدر بالتبادل مع ثبات الكتفين.",tip:"20 حركة إجمالًا وبسرعة مناسبة."},
 {id:"burpee",name:"Burpee (Step-back)",muscle:"Full Body",sets:2,reps:8,rest:75,kind:"squat",how:"انزل للقرفصاء، ضع يديك على الأرض وارجع بالقدمين واحدة تلو الأخرى، ثم عد للوقوف.",tip:"ابدأ بدون قفزة لتقليل الحمل."},
 {id:"wall-sit",name:"Wall Sit",muscle:"Legs",sets:3,reps:20,rest:60,kind:"squat",how:"اسند ظهرك للحائط وانزل حتى زاوية مريحة للركبتين، اثبت ثم قف.",tip:"المدة بالثواني وليست عدد تكرارات."}
