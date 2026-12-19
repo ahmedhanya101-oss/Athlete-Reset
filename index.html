@@ -7,7 +7,7 @@
   <meta name="description" content="ATHLETE RESET — خطوتك الأولى للعودة إلى الرياضة وبناء القوة.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
   <title>ATHLETE RESET — عودة الرياضي</title>
 </head>
 <body>
@@ -32,13 +32,14 @@
     </section>
     <section class="panel">
       <div class="section-head compact"><div><p class="eyebrow">WORKOUT BUILDER</p><h2>تمارينك وجداولك</h2></div><button class="outline-btn" id="addExerciseBtn">＋ تمرين جديد</button></div>
-      <div class="tabs" role="tablist"><button class="tab active" data-tab="library">مكتبة التمارين</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button></div>
+      <div class="tabs" role="tablist"><button class="tab active" data-tab="library">مكتبة التمارين</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="progress">تقدمي</button></div>
       <div id="libraryView">
         <div class="filter-row"><span class="muted">تمارين <b id="exerciseCount">0</b></span><select id="muscleFilter" aria-label="تصفية حسب العضلة"><option value="all">كل العضلات</option><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Legs</option><option>Abs</option><option>Full Body</option></select></div>
         <div id="exerciseList" class="exercise-list"></div>
       </div>
       <div id="plansView" hidden><div class="empty-state"><span>📋</span><b>أنشئ أول جدول تدريبي</b><p>اجمع تمارينك في جدول تقدر تستخدمه وتعدله في أي وقت.</p><button class="primary-btn" id="createPlanBtn">إنشاء جدول</button></div><div id="planList"></div></div>
       <div id="historyView" hidden><div id="historyList" class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div></div>
+      <div id="progressView" hidden><div class="progress-section"><h3>تطور الوزن</h3><p class="muted">سجل وزنك بانتظام لمتابعة التغيير.</p><div id="weightChart" class="progress-chart"></div></div><div class="progress-section"><h3>تطور القوة</h3><label class="progress-select-label">اختر التمرين<select id="progressExercise"></select></label><div id="strengthSummary"></div><div id="strengthChart" class="progress-chart"></div></div></div>
     </section>
     <section class="bottom-note"><span>⚡</span><p><b>قاعدة العودة:</b> الاستمرارية أهم من شدة التمرين. اسمع لجسمك وخد وقتك في الاستشفاء.</p></section>
   </main>
@@ -59,6 +60,6 @@
   </dialog>
   <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="restTimer" class="rest-timer" hidden><div>وقت الراحة المتبقي</div><strong id="restValue">90s</strong><div class="timer-actions"><button type="button" id="pauseRest" class="mini-btn">إيقاف مؤقت</button><button type="button" id="skipRest" class="mini-btn">تخطي الراحة</button></div></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="./app.js?v=5"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>
