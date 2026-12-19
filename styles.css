@@ -29,6 +29,7 @@
 @media(max-width:420px){.detailed-art{height:178px}.home-exercise-copy{padding:13px}}
 
 
-/* Exercise reference-sheet crops */
-.sheet-art{width:100%;aspect-ratio:2.05/1;min-height:150px;background-image:var(--sheet-image);background-repeat:no-repeat;background-size:var(--sheet-size);background-position:var(--sheet-x,0%) var(--sheet-y,0%);border-radius:14px;background-color:#06252b}
+
+/* Individually cropped exercise tiles arranged in a 3x9 atlas */
+.sheet-art{width:100%;aspect-ratio:2.05/1;min-height:150px;background-image:url("./assets/exercises/exercise-library-atlas.webp");background-repeat:no-repeat;background-size:300% 900%;background-position:var(--sheet-x,0%) var(--sheet-y,0%);border-radius:14px;background-color:#06252b}
 @media(max-width:420px){.sheet-art{min-height:142px}}
