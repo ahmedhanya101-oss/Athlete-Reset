@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071318">
+  <meta name="description" content="ATHLETE RESET — خطوتك الأولى للعودة إلى الرياضة وبناء القوة.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>ATHLETE RESET — عودة الرياضي</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ATHLETE RESET home"><span class="brand-mark">A</span><span><b>ATHLETE RESET</b><small>عودة الرياضي</small></span></a>
+    <button id="installBtn" class="icon-btn" hidden aria-label="تثبيت التطبيق">＋</button>
+  </header>
+  <main class="shell">
+    <section class="welcome">
+      <div><p class="eyebrow">YOUR COMEBACK STARTS HERE</p><h1>كل يوم أقوى من اللي قبله<span>.</span></h1><p class="muted">مش مطلوب ترجع مرة واحدة… المهم ترجع باستمرار.</p></div>
+      <div class="streak"><strong id="streakValue">0</strong><span>أيام<br>نشاط</span></div>
+    </section>
+    <section class="stats-grid">
+      <article class="stat-card"><span>تمارين الأسبوع</span><strong id="weekCount">0 <small>/ 3</small></strong><div class="progress"><i id="weekProgress"></i></div></article>
+      <article class="stat-card"><span>إجمالي التمارين</span><strong id="totalCount">0</strong><small class="stat-foot">حصة مكتملة</small></article>
+      <article class="stat-card"><span>وزنك الحالي</span><strong id="weightValue">— <small>kg</small></strong><button class="text-btn" id="weightBtn">تحديث الوزن</button></article>
+    </section>
+    <section class="section-head"><div><p class="eyebrow">TODAY</p><h2>ابدأ تمرينك</h2></div><span class="date-pill" id="todayDate"></span></section>
+    <section class="mode-grid">
+      <button class="mode-card gym selected" data-mode="Gym"><span class="mode-icon">🏋️</span><span class="mode-title">Gym Mode</span><small>أجهزة وأوزان حرة</small><b>اختيار الجيم ↗</b></button>
+      <button class="mode-card home" data-mode="Home"><span class="mode-icon">🏠</span><span class="mode-title">Home Mode</span><small>تمارين وزن الجسم والمنزل</small><b>اختيار المنزل ↗</b></button>
+    </section>
+    <section class="panel">
+      <div class="section-head compact"><div><p class="eyebrow">WORKOUT BUILDER</p><h2>تمارينك وجداولك</h2></div><button class="outline-btn" id="addExerciseBtn">＋ تمرين جديد</button></div>
+      <div class="tabs" role="tablist"><button class="tab active" data-tab="library">مكتبة التمارين</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button></div>
+      <div id="libraryView">
+        <div class="filter-row"><span class="muted">تمارين <b id="exerciseCount">0</b></span><select id="muscleFilter" aria-label="تصفية حسب العضلة"><option value="all">كل العضلات</option><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Legs</option><option>Abs</option><option>Full Body</option></select></div>
+        <div id="exerciseList" class="exercise-list"></div>
+      </div>
+      <div id="plansView" hidden><div class="empty-state"><span>📋</span><b>أنشئ أول جدول تدريبي</b><p>اجمع تمارينك في جدول تقدر تستخدمه وتعدله في أي وقت.</p><button class="primary-btn" id="createPlanBtn">إنشاء جدول</button></div><div id="planList"></div></div>
+      <div id="historyView" hidden><div id="historyList" class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div></div>
+    </section>
+    <section class="bottom-note"><span>⚡</span><p><b>قاعدة العودة:</b> الاستمرارية أهم من شدة التمرين. اسمع لجسمك وخد وقتك في الاستشفاء.</p></section>
+  </main>
+  <nav class="bottom-nav"><a class="nav-item active" href="#"><span>⌂</span>الرئيسية</a><a class="nav-item" href="#training"><span>▦</span>التدريب</a><a class="nav-item" href="#progress"><span>↗</span>تقدمي</a><a class="nav-item" href="#profile"><span>◉</span>حسابي</a></nav>
+  <dialog id="exerciseDialog" class="dialog">
+    <form id="exerciseForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">MY EXERCISES</p><h2>إضافة تمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div>
+      <label>اسم التمرين<input name="name" required placeholder="مثال: Bench Press"></label>
+      <label>مكان التمرين<select name="mode"><option>Gym</option><option>Home</option></select></label>
+      <label>العضلة المستهدفة<select name="muscle"><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Legs</option><option>Abs</option><option>Full Body</option></select></label>
+      <div class="two-fields"><label>المجموعات<input name="sets" type="number" min="1" max="20" value="3" required></label><label>التكرارات<input name="reps" type="number" min="1" max="100" value="12" required></label></div>
+      <label>الراحة (ثانية)<input name="rest" type="number" min="0" max="600" value="90"></label>
+      <button class="primary-btn full" type="submit">حفظ التمرين</button>
+    </form>
+  </dialog>
+  <dialog id="planDialog" class="dialog">
+    <form id="planForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">WORKOUT PLANS</p><h2>إنشاء جدول</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>اسم الجدول<input name="name" required placeholder="مثال: Push Day"></label><label>المكان<select name="mode"><option>Gym</option><option>Home</option></select></label><label>اختر التمارين<select name="exercises" id="planExercises" multiple size="6"></select></label><small class="muted">اضغط مطولًا أو استخدم Ctrl لاختيار أكثر من تمرين.</small><button class="primary-btn full" type="submit">حفظ الجدول</button></form>
+  </dialog>
+  <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
