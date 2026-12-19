@@ -7,7 +7,7 @@
   <meta name="description" content="ATHLETE RESET — خطوتك الأولى للعودة إلى الرياضة وبناء القوة.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
   <title>ATHLETE RESET — عودة الرياضي</title>
 </head>
 <body>
@@ -30,7 +30,7 @@
       <button class="mode-card gym selected" data-mode="Gym"><span class="mode-icon">🏋️</span><span class="mode-title">Gym Mode</span><small>أجهزة وأوزان حرة</small><b>اختيار الجيم ↗</b></button>
       <button class="mode-card home" data-mode="Home"><span class="mode-icon">🏠</span><span class="mode-title">Home Mode</span><small>تمارين وزن الجسم والمنزل</small><b>اختيار المنزل ↗</b></button>
     </section>
-    <section class="panel">
+    <section class="panel" id="workoutPanel">
       <div class="section-head compact"><div><p class="eyebrow">WORKOUT BUILDER</p><h2>تمارينك وجداولك</h2></div><button class="outline-btn" id="addExerciseBtn">＋ تمرين جديد</button></div>
       <div class="tabs" role="tablist"><button class="tab active" data-tab="library">مكتبة التمارين</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="progress">تقدمي</button></div>
       <div id="libraryView">
@@ -43,7 +43,7 @@
     </section>
     <section class="bottom-note"><span>⚡</span><p><b>قاعدة العودة:</b> الاستمرارية أهم من شدة التمرين. اسمع لجسمك وخد وقتك في الاستشفاء.</p></section>
   </main>
-  <nav class="bottom-nav"><a class="nav-item active" href="#"><span>⌂</span>الرئيسية</a><a class="nav-item" href="#training"><span>▦</span>التدريب</a><a class="nav-item" href="#progress"><span>↗</span>تقدمي</a><a class="nav-item" href="#profile"><span>◉</span>حسابي</a></nav>
+  <nav class="bottom-nav"><a class="nav-item active" href="#" data-nav="home"><span>⌂</span>الرئيسية</a><a class="nav-item" href="#training" data-nav="training"><span>▦</span>التدريب</a><a class="nav-item" href="#history" data-nav="history"><span>▤</span>التسجيل</a><a class="nav-item" href="#progress" data-nav="progress"><span>↗</span>تقدمي</a></nav>
   <dialog id="exerciseDialog" class="dialog">
     <form id="exerciseForm" method="dialog">
       <div class="dialog-head"><div><p class="eyebrow">MY EXERCISES</p><h2>إضافة تمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div>
@@ -60,6 +60,6 @@
   </dialog>
   <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="restTimer" class="rest-timer" hidden><div>وقت الراحة المتبقي</div><strong id="restValue">90s</strong><div class="timer-actions"><button type="button" id="pauseRest" class="mini-btn">إيقاف مؤقت</button><button type="button" id="skipRest" class="mini-btn">تخطي الراحة</button></div></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
