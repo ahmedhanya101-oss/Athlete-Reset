@@ -1,6 +1,6 @@
 const KEY="athlete-reset-v1";
 const initial={exercises:[{id:"bench-press",name:"Bench Press",mode:"Gym",muscle:"Chest",sets:3,reps:12,rest:90}],plans:[],history:[],weight:null,streak:0};
-let data=load(),selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null;
+let data=load(),selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 const $=s=>document.querySelector(s);
@@ -28,15 +28,37 @@ function openSession(title,exercises){
  $("#workoutForm").dataset.ids=exercises.map(x=>x.id).join(",");
  $("#workoutDialog").showModal()
 }
+function updateRestDisplay(){
+ $("#restValue").textContent=restRemaining+"s";
+ $("#pauseRest").textContent=restPaused?"استكمال":"إيقاف مؤقت";
+}
+function finishRestTimer(){
+ clearInterval(restInterval);restInterval=null;restRemaining=0;restPaused=false;
+ $("#restValue").textContent="انتهت الراحة";
+ $("#pauseRest").disabled=true;$("#pauseRest").textContent="انتهت";
+ if(navigator.vibrate)navigator.vibrate([250,120,250]);
+ try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){const ctx=new Ctx();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);osc.frequency.value=880;gain.gain.value=.12;osc.start();osc.stop(ctx.currentTime+.35);osc.onended=()=>ctx.close()}}catch(e){}
+ toast("انتهت الراحة! يلا على المجموعة التالية 💪");
+}
 function startRestTimer(seconds){
- clearInterval(restInterval);let left=seconds;const box=$("#restTimer"),value=$("#restValue");
- box.hidden=false;value.textContent=left+"s";
- restInterval=setInterval(()=>{left--;value.textContent=left+"s";if(left<=0){clearInterval(restInterval);value.textContent="انتهت الراحة";toast("يلا على المجموعة التالية 💪")}},1000)
+ clearInterval(restInterval);restRemaining=seconds;restPaused=false;
+ const box=$("#restTimer");box.hidden=false;$("#pauseRest").disabled=false;updateRestDisplay();
+ restInterval=setInterval(()=>{if(restPaused)return;restRemaining--;updateRestDisplay();if(restRemaining<=0)finishRestTimer()},1000);
+}
+function pauseOrResumeRest(){
+ if(!restInterval||restRemaining<=0)return;
+ restPaused=!restPaused;updateRestDisplay();
+}
+function skipRestTimer(){
+ if(!restInterval)return;
+ clearInterval(restInterval);restInterval=null;restRemaining=0;restPaused=false;
+ $("#restValue").textContent="تم تخطي الراحة";$("#pauseRest").disabled=true;
+ toast("تم تخطي الراحة");
 }
 $("#exerciseForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);data.exercises.push({id:crypto.randomUUID(),name:f.get("name").trim(),mode:f.get("mode"),muscle:f.get("muscle"),sets:+f.get("sets"),reps:+f.get("reps"),rest:+f.get("rest")||90});selectedMode=f.get("mode");document.querySelectorAll(".mode-card").forEach(b=>b.classList.toggle("selected",b.dataset.mode===selectedMode));e.currentTarget.reset();$("#exerciseDialog").close();save();toast("تم حفظ التمرين")});
 $("#planForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),ids=[...$("#planExercises").selectedOptions].map(o=>o.value);data.plans.push({id:crypto.randomUUID(),name:f.get("name").trim(),mode:f.get("mode"),exerciseIds:ids});$("#planDialog").close();save();toast("تم حفظ الجدول")});
 $("#workoutForm").addEventListener("submit",e=>{
- e.preventDefault();clearInterval(restInterval);
+ e.preventDefault();clearInterval(restInterval);restInterval=null;
  const details=activeExercises.map((x,i)=>({id:x.id,name:x.name,sets:Array.from({length:x.sets},(_,j)=>({set:j+1,weight:$('[name="weight-'+i+'-'+j+'"]').value,reps:$('[name="reps-'+i+'-'+j+'"]').value}))}));
  data.history.push({id:crypto.randomUUID(),title:$("#sessionTitle").textContent,date:new Date().toISOString(),count:activeExercises.length,details});
  $("#workoutDialog").close();save();toast("عاش! تم تسجيل الحصة 💪")
@@ -48,9 +70,9 @@ $("#weightBtn").onclick=()=>{const v=prompt("اكتب وزنك الحالي با
 $("#muscleFilter").onchange=render;
 document.querySelectorAll(".mode-card").forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;document.querySelectorAll(".mode-card").forEach(x=>x.classList.toggle("selected",x===b));render()});
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["library","plans","history"].forEach(t=>$("#"+t+"View").hidden=t!==b.dataset.tab)});
-document.addEventListener("click",e=>{const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=4").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=5").catch(()=>{}));
 render();
