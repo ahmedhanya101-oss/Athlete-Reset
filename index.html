@@ -7,7 +7,7 @@
   <meta name="description" content="ATHLETE RESET — خطوتك الأولى للعودة إلى الرياضة وبناء القوة.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=21">
+  <link rel="stylesheet" href="./styles.css?v=22">
   <title>ATHLETE RESET — عودة الرياضي</title>
 </head>
 <body>
@@ -35,7 +35,7 @@
       <div class="tabs" role="tablist"><button class="tab active" data-tab="library">مكتبة التمارين</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="progress">تقدمي</button></div>
       <div id="libraryView">
         <div class="filter-row"><span class="muted">تمارين <b id="exerciseCount">0</b></span><select id="muscleFilter" aria-label="تصفية حسب العضلة"><option value="all">كل العضلات</option><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Legs</option><option>Abs</option><option>Full Body</option><option>Glutes</option><option>Calves</option><option>Forearms</option></select></div>
-        <div id="homeLibrary" hidden></div><div id="gymLibrary" hidden></div>
+        <div class="prep-section"><div class="prep-section-title"><span>🔥</span><div><b>Warm-up</b><small>تسخين قبل بداية الحصة</small></div></div><div id="warmupLibrary"></div></div><div class="prep-section"><div class="prep-section-title"><span>🧘</span><div><b>Post-Workout Stretching</b><small>استطالة وتهدئة بعد الحصة</small></div></div><div id="stretchLibrary"></div></div><div id="homeLibrary" hidden></div><div id="gymLibrary" hidden></div>
         <div id="exerciseList" class="exercise-list"></div>
       </div>
       <div id="plansView" hidden><div class="empty-state"><span>📋</span><b>أنشئ أول جدول تدريبي</b><p>اجمع تمارينك في جدول تقدر تستخدمه وتعدله في أي وقت.</p><button class="primary-btn" id="createPlanBtn">إنشاء جدول</button></div><div id="planList"></div></div>
@@ -61,6 +61,6 @@
   </dialog>
   <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="restTimer" class="rest-timer" hidden><div>وقت الراحة المتبقي</div><strong id="restValue">90s</strong><div class="timer-actions"><button type="button" id="pauseRest" class="mini-btn">إيقاف مؤقت</button><button type="button" id="skipRest" class="mini-btn">تخطي الراحة</button></div></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="./app.js?v=21"></script>
+  <script src="./app.js?v=22"></script>
 </body>
 </html>
