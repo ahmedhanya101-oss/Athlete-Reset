@@ -35,27 +35,30 @@ const homeCatalog=[
 {id:"burpee",name:"Burpee (Step-back)",muscle:"Full Body",sets:2,reps:8,rest:75,kind:"squat",how:"انزل للقرفصاء، ضع يديك على الأرض وارجع بالقدمين واحدة تلو الأخرى، ثم عد للوقوف.",tip:"ابدأ بدون قفزة لتقليل الحمل."},
 {id:"wall-sit",name:"Wall Sit",muscle:"Legs",sets:3,reps:20,rest:60,kind:"squat",how:"اسند ظهرك للحائط وانزل حتى زاوية مريحة للركبتين، اثبت ثم قف.",tip:"المدة بالثواني وليست عدد تكرارات."}
 ];
-function homeIllustration(kind){
+function homeIllustration(ex){
+ const kind=ex.kind||"stand";
  const poses={
- floor:'<circle cx="25" cy="35" r="9"/><path d="M34 42 L78 52 L112 52 M50 46 L37 70 L18 70 M76 51 L90 70 L110 70"/>',
- incline:'<circle cx="25" cy="35" r="9"/><path d="M34 42 L78 52 L112 52 M50 46 L37 70 L18 70 M76 51 L90 70 L110 70"/>',
- pike:'<circle cx="50" cy="22" r="9"/><path d="M50 31 L78 55 L110 70 M78 55 L45 68 L18 70 M50 31 L32 55 L18 70"/>',
- squat:'<circle cx="70" cy="15" r="9"/><path d="M70 24 L70 48 L48 58 L42 72 M70 48 L92 58 L102 72 M70 34 L45 42 M70 34 L95 42"/>',
- lunge:'<circle cx="70" cy="12" r="9"/><path d="M70 21 L70 45 L50 57 L32 72 M70 45 L95 54 L112 70 M70 30 L48 40 M70 30 L92 40"/>',
- bridge:'<circle cx="26" cy="52" r="8"/><path d="M34 54 L68 40 L92 52 L112 70 M68 40 L55 70 M92 52 L95 70"/>',
- plank:'<circle cx="22" cy="39" r="8"/><path d="M30 44 L75 52 L112 52 M50 48 L40 70 L22 70 M80 52 L92 70 L112 70"/>',
- dip:'<circle cx="58" cy="20" r="8"/><path d="M58 28 L58 50 L38 58 L38 70 M58 50 L78 58 L78 70 M58 34 L32 45 L18 45 M58 34 L83 45 L98 45"/>',
- stand:'<circle cx="70" cy="13" r="9"/><path d="M70 22 L70 52 M70 30 L45 43 L35 57 M70 30 L95 43 L105 57 M70 52 L52 72 M70 52 L88 72"/>'
+ floor:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82","M18 54 L8 50"],["M18 50 L43 57 L76 57 L103 57","M43 57 L33 82 L16 82","M76 57 L89 82 L108 82","M18 50 L8 46"]],
+ incline:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"],["M18 49 L43 57 L76 57 L103 57","M43 57 L33 82 L16 82","M76 57 L89 82 L108 82"]],
+ pike:[["M19 78 L45 55 L73 36 L101 69","M45 55 L26 82","M73 36 L91 25"],["M19 78 L45 55 L73 36 L101 69","M45 55 L26 82","M73 36 L91 25"]],
+ squat:[["M62 29 L62 54 L43 66 L34 84","M62 54 L82 66 L94 84","M62 38 L39 48","M62 38 L85 48"],["M62 29 L58 50 L40 64 L35 84","M58 50 L82 64 L96 84","M60 38 L38 48","M60 38 L85 48"]],
+ lunge:[["M62 27 L62 49 L44 61 L27 83","M62 49 L86 58 L104 80","M62 36 L39 46","M62 36 L84 46"],["M62 27 L58 49 L40 63 L25 83","M58 49 L88 59 L107 80","M60 36 L38 46","M60 36 L85 46"]],
+ bridge:[["M18 70 L40 70 L62 51 L83 57 L105 80","M62 51 L56 81","M83 57 L89 81"],["M18 70 L40 70 L62 42 L83 52 L105 80","M62 42 L56 81","M83 52 L89 81"]],
+ plank:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"],["M18 50 L43 57 L76 57 L103 57","M43 57 L33 82 L16 82","M76 57 L89 82 L108 82"]],
+ dip:[["M58 29 L58 54 L39 65 L39 83","M58 54 L79 65 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"],["M58 29 L58 49 L39 61 L39 83","M58 49 L79 61 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"]],
+ stand:[["M62 29 L62 56 L48 82","M62 56 L77 82","M62 38 L38 50 L30 62","M62 38 L86 50 L94 62"],["M62 29 L62 56 L48 82","M62 56 L77 82","M62 38 L31 42 L23 52","M62 38 L93 42 L101 52"]]
  };
- const shape=poses[kind]||poses.stand;
- return '<svg class="home-exercise-art" viewBox="0 0 130 86" role="img" aria-label="رسم توضيحي لوضعية التمرين"><path class="art-ground" d="M8 74H122"/><g class="art-person" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+shape+'</g><path class="art-arrow" d="M105 17l9 0 -4 -5 M114 17l-4 5"/></svg>';
+ const frames=poses[kind]||poses.stand;
+ const highlight=({Chest:[48,49],Back:[75,48],Shoulders:[61,38],Arms:[37,51],Legs:[55,70],Glutes:[74,58],Calves:[83,76],Abs:[62,53],"Forearms":[37,58],"Full Body":[62,52]})[ex.muscle]||[62,52];
+ const figure=(parts,dx)=>'<g transform="translate('+dx+',0)"><circle cx="62" cy="18" r="10" class="anatomy-head"/><path d="M53 30 Q62 26 71 30 L76 53 Q62 61 48 53 Z" class="anatomy-torso"/><path d="'+parts.join(" ")+'" class="anatomy-limbs"/><g class="anatomy-joints"><circle cx="62" cy="30" r="4"/><circle cx="62" cy="54" r="4"/><circle cx="43" cy="62" r="3"/><circle cx="76" cy="62" r="3"/></g><ellipse cx="'+highlight[0]+'" cy="'+highlight[1]+'" rx="10" ry="7" class="anatomy-target"/></g>';
+ return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم توضيحي لوضعيتي البداية والنهاية لتمرين '+esc(ex.name)+'"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g><path class="anatomy-arrow" d="M166 59h26m-8 -7 8 7 -8 7"/></svg>';
 }
 function renderHomeLibrary(){
  const host=$("#homeLibrary");if(!host)return;
  const muscle=$("#muscleFilter").value;
  const items=homeCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
  host.hidden=selectedMode!=="Home";
- host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+homeIllustration(x.kind)+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
+ host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+homeIllustration(x)+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
 }
 
 function render(){
