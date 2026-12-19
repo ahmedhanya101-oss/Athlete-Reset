@@ -1,6 +1,6 @@
 const KEY="athlete-reset-v1";
 const initial={exercises:[{id:"bench-press",name:"Bench Press",mode:"Gym",muscle:"Chest",sets:3,reps:12,rest:90}],plans:[],history:[],weight:null,streak:0};
-let data=load(),selectedMode="Gym",installPrompt=null;
+let data=load(),selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null;
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 const $=s=>document.querySelector(s);
@@ -19,10 +19,28 @@ function render(){
  $("#planList").innerHTML=data.plans.map(p=>`<article class="exercise-item"><div class="exercise-icon">📋</div><div class="exercise-info"><b>${esc(p.name)}</b><small>${p.mode} · ${p.exerciseIds.length} تمارين</small></div><button class="mini-btn" data-plan="${p.id}">ابدأ الجدول</button></article>`).join("");
  $("#historyList").innerHTML=data.history.length?data.history.slice().reverse().map(h=>`<article class="exercise-item"><div class="exercise-icon">✓</div><div class="exercise-info"><b>${esc(h.title)}</b><small>${new Date(h.date).toLocaleString("ar-EG")}</small></div><span class="exercise-meta">${h.count} تمارين</span></article>`).join(""):'<div class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div>';
 }
-function openSession(title,exercises){if(!exercises.length)return toast("الجدول ده مفيهوش تمارين");$("#sessionTitle").textContent=title;$("#sessionExercises").innerHTML=exercises.map((x,i)=>`<div class="session-row"><b>${esc(x.name)} · ${x.sets} × ${x.reps}</b><div class="two-fields"><label>الوزن (kg)<input type="number" min="0" step=".5" name="weight-${i}" placeholder="0"></label><label>التكرارات المنفذة<input type="number" min="0" name="reps-${i}" value="${x.reps}"></label></div></div>`).join("");$("#workoutForm").dataset.ids=exercises.map(x=>x.id).join(",");$("#workoutDialog").showModal()}
+function openSession(title,exercises){
+ if(!exercises.length)return toast("الجدول ده مفيهوش تمارين");
+ activeExercises=exercises;
+ $("#sessionTitle").textContent=title;
+ $("#restTimer").hidden=true;
+ $("#sessionExercises").innerHTML=exercises.map((x,i)=>`<div class="session-row"><b>${esc(x.name)} · ${x.sets} مجموعات</b><div class="set-list">${Array.from({length:x.sets},(_,j)=>`<div class="set-line"><span>Set ${j+1}</span><label>الوزن kg<input type="number" min="0" step=".5" name="weight-${i}-${j}" placeholder="0"></label><label>التكرارات<input type="number" min="0" name="reps-${i}-${j}" value="${x.reps}"></label><button type="button" class="mini-btn rest-btn" data-rest="${x.rest||90}">راحة ${x.rest||90}s</button></div>`).join("")}</div></div>`).join("");
+ $("#workoutForm").dataset.ids=exercises.map(x=>x.id).join(",");
+ $("#workoutDialog").showModal()
+}
+function startRestTimer(seconds){
+ clearInterval(restInterval);let left=seconds;const box=$("#restTimer"),value=$("#restValue");
+ box.hidden=false;value.textContent=left+"s";
+ restInterval=setInterval(()=>{left--;value.textContent=left+"s";if(left<=0){clearInterval(restInterval);value.textContent="انتهت الراحة";toast("يلا على المجموعة التالية 💪")}},1000)
+}
 $("#exerciseForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget);data.exercises.push({id:crypto.randomUUID(),name:f.get("name").trim(),mode:f.get("mode"),muscle:f.get("muscle"),sets:+f.get("sets"),reps:+f.get("reps"),rest:+f.get("rest")||90});selectedMode=f.get("mode");document.querySelectorAll(".mode-card").forEach(b=>b.classList.toggle("selected",b.dataset.mode===selectedMode));e.currentTarget.reset();$("#exerciseDialog").close();save();toast("تم حفظ التمرين")});
 $("#planForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.currentTarget),ids=[...$("#planExercises").selectedOptions].map(o=>o.value);data.plans.push({id:crypto.randomUUID(),name:f.get("name").trim(),mode:f.get("mode"),exerciseIds:ids});$("#planDialog").close();save();toast("تم حفظ الجدول")});
-$("#workoutForm").addEventListener("submit",e=>{e.preventDefault();const ids=e.currentTarget.dataset.ids.split(",");data.history.push({id:crypto.randomUUID(),title:$("#sessionTitle").textContent,date:new Date().toISOString(),count:ids.length,details:ids.map((id,i)=>({id,weight:$('[name="weight-'+i+'"]').value,reps:$('[name="reps-'+i+'"]').value}))});$("#workoutDialog").close();save();toast("عاش! تم تسجيل الحصة 💪")});
+$("#workoutForm").addEventListener("submit",e=>{
+ e.preventDefault();clearInterval(restInterval);
+ const details=activeExercises.map((x,i)=>({id:x.id,name:x.name,sets:Array.from({length:x.sets},(_,j)=>({set:j+1,weight:$('[name="weight-'+i+'-'+j+'"]').value,reps:$('[name="reps-'+i+'-'+j+'"]').value}))}));
+ data.history.push({id:crypto.randomUUID(),title:$("#sessionTitle").textContent,date:new Date().toISOString(),count:activeExercises.length,details});
+ $("#workoutDialog").close();save();toast("عاش! تم تسجيل الحصة 💪")
+});
 $("#addExerciseBtn").onclick=()=>$("#exerciseDialog").showModal();
 $("#createPlanBtn").onclick=()=>{const opts=data.exercises.filter(x=>x.mode===$("#planForm [name=mode]").value);$("#planExercises").innerHTML=opts.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("#planDialog").showModal()};
 $("#planForm [name=mode]").onchange=()=>{$("#planExercises").innerHTML=data.exercises.filter(x=>x.mode===$("#planForm [name=mode]").value).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")};
@@ -30,7 +48,7 @@ $("#weightBtn").onclick=()=>{const v=prompt("اكتب وزنك الحالي با
 $("#muscleFilter").onchange=render;
 document.querySelectorAll(".mode-card").forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;document.querySelectorAll(".mode-card").forEach(x=>x.classList.toggle("selected",x===b));render()});
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["library","plans","history"].forEach(t=>$("#"+t+"View").hidden=t!==b.dataset.tab)});
-document.addEventListener("click",e=>{const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
+document.addEventListener("click",e=>{const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
