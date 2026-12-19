@@ -90,9 +90,21 @@ $("#muscleFilter").onchange=render;
 document.querySelectorAll(".mode-card").forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;document.querySelectorAll(".mode-card").forEach(x=>x.classList.toggle("selected",x===b));render()});
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["library","plans","history","progress"].forEach(t=>$("#"+t+"View").hidden=t!==b.dataset.tab);if(b.dataset.tab==="progress")renderProgress()});
 $("#progressExercise").onchange=renderProgress;
+document.querySelectorAll("[data-nav]").forEach(link=>link.addEventListener("click",e=>{
+ e.preventDefault();
+ const target=link.dataset.nav;
+ document.querySelectorAll(".nav-item").forEach(item=>item.classList.toggle("active",item===link));
+ if(target==="home"){window.scrollTo({top:0,behavior:"smooth"});return}
+ const tab=target==="training"?"library":target==="history"?"history":"progress";
+ document.querySelectorAll(".tab").forEach(item=>item.classList.toggle("active",item.dataset.tab===tab));
+ ["library","plans","history","progress"].forEach(name=>$("#"+name+"View").hidden=name!==tab);
+ if(tab==="progress")renderProgress();
+ $("#workoutPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+
 document.addEventListener("click",e=>{const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=6").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=7").catch(()=>{}));
 render();
