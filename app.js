@@ -53,12 +53,18 @@ function homeIllustration(ex){
  const figure=(parts,dx)=>'<g transform="translate('+dx+',0)"><circle cx="62" cy="18" r="10" class="anatomy-head"/><path d="M53 30 Q62 26 71 30 L76 53 Q62 61 48 53 Z" class="anatomy-torso"/><path d="'+parts.join(" ")+'" class="anatomy-limbs"/><g class="anatomy-joints"><circle cx="62" cy="30" r="4"/><circle cx="62" cy="54" r="4"/><circle cx="43" cy="62" r="3"/><circle cx="76" cy="62" r="3"/></g><ellipse cx="'+highlight[0]+'" cy="'+highlight[1]+'" rx="10" ry="7" class="anatomy-target"/></g>';
  return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم توضيحي لوضعيتي البداية والنهاية لتمرين '+esc(ex.name)+'"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g><path class="anatomy-arrow" d="M166 59h26m-8 -7 8 7 -8 7"/></svg>';
 }
+const homeImageTiles={"wide-push-up":2,"incline-push-up":4,"superman":17,"bird-dog":16,"pike-push-up":6,"chair-dip":26,"bodyweight-squat":7,"reverse-lunge":11,"glute-bridge":12,"donkey-kick":15,"calf-raise":14,"single-leg-calf":14,"plank":18,"mountain-climber":20,"wall-sit":27};
+function homeSheetArt(id){
+ const n=homeImageTiles[id];if(!n)return "";
+ const col=(n-1)%3,row=Math.floor((n-1)/3);
+ return '<div class="home-exercise-art sheet-art" role="img" aria-label="شرح الحركة: '+id+'" style="--sheet-x:'+([0,50,100][col])+'%;--sheet-y:'+(row*12.5)+'%"></div>';
+}
 function renderHomeLibrary(){
  const host=$("#homeLibrary");if(!host)return;
  const muscle=$("#muscleFilter").value;
  const items=homeCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
  host.hidden=selectedMode!=="Home";
- host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+(x.id==="push-up"?'<img class="home-exercise-art detailed-art" src="./assets/exercises/push-up.jpg" alt="Push-Up: وضع البداية والنهاية والعضلات المستهدفة" loading="lazy">':homeIllustration(x))+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
+ host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+(x.id==="push-up"?'<img class="home-exercise-art detailed-art" src="./assets/exercises/push-up.jpg" alt="Push-Up: وضع البداية والنهاية والعضلات المستهدفة" loading="lazy">':(homeSheetArt(x.id)||homeIllustration(x)))+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
 }
 function render(){
  $("#exerciseCount").textContent=data.exercises.length;
