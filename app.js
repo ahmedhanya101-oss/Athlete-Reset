@@ -58,9 +58,8 @@ function renderHomeLibrary(){
  const muscle=$("#muscleFilter").value;
  const items=homeCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
  host.hidden=selectedMode!=="Home";
- host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+homeIllustration(x)+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
+ host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+(x.id==="push-up"?'<img class="home-exercise-art detailed-art" src="./assets/exercises/push-up.jpg" alt="Push-Up: وضع البداية والنهاية والعضلات المستهدفة" loading="lazy">':homeIllustration(x))+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
 }
-
 function render(){
  $("#exerciseCount").textContent=data.exercises.length;
  $("#totalCount").textContent=data.history.length;
