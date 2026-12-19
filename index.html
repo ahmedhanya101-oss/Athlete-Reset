@@ -7,7 +7,7 @@
   <meta name="description" content="ATHLETE RESET — خطوتك الأولى للعودة إلى الرياضة وبناء القوة.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
   <title>ATHLETE RESET — عودة الرياضي</title>
 </head>
 <body>
@@ -57,8 +57,8 @@
   <dialog id="planDialog" class="dialog">
     <form id="planForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">WORKOUT PLANS</p><h2>إنشاء جدول</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>اسم الجدول<input name="name" required placeholder="مثال: Push Day"></label><label>المكان<select name="mode"><option>Gym</option><option>Home</option></select></label><label>اختر التمارين<select name="exercises" id="planExercises" multiple size="6"></select></label><small class="muted">اضغط مطولًا أو استخدم Ctrl لاختيار أكثر من تمرين.</small><button class="primary-btn full" type="submit">حفظ الجدول</button></form>
   </dialog>
-  <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="restTimer" class="rest-timer" hidden>وقت الراحة المتبقي: <strong id="restValue">90s</strong></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
+  <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="restTimer" class="rest-timer" hidden><div>وقت الراحة المتبقي</div><strong id="restValue">90s</strong><div class="timer-actions"><button type="button" id="pauseRest" class="mini-btn">إيقاف مؤقت</button><button type="button" id="skipRest" class="mini-btn">تخطي الراحة</button></div></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="./app.js?v=4"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>
