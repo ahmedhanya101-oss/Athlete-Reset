@@ -1,6 +1,6 @@
 const KEY="athlete-reset-v1";
 const initial={exercises:[{id:"bench-press",name:"Bench Press",mode:"Gym",muscle:"Chest",sets:3,reps:12,rest:90}],plans:[],history:[],weight:null,weightHistory:[],streak:0};
-let data=load();data.weightHistory=data.weightHistory||[];data.homeImages=data.homeImages||{};let selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
+let data=load();data.weightHistory=data.weightHistory||[];data.homeImages=data.homeImages||{};data.gymImages=data.gymImages||{};let selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 const $=s=>document.querySelector(s);
@@ -35,6 +35,39 @@ const homeCatalog=[
 {id:"burpee",name:"Burpee (Step-back)",muscle:"Full Body",sets:2,reps:8,rest:75,kind:"squat",how:"انزل للقرفصاء، ضع يديك على الأرض وارجع بالقدمين واحدة تلو الأخرى، ثم عد للوقوف.",tip:"ابدأ بدون قفزة لتقليل الحمل."},
 {id:"wall-sit",name:"Wall Sit",muscle:"Legs",sets:3,reps:20,rest:60,kind:"squat",how:"اسند ظهرك للحائط وانزل حتى زاوية مريحة للركبتين، اثبت ثم قف.",tip:"المدة بالثواني وليست عدد تكرارات."}
 ];
+const gymCatalog=[
+{id:"gym-bench-press",name:"Bench Press",muscle:"Chest",sets:3,reps:10,rest:90,how:"استلقِ على المقعد وثبّت القدمين. أنزل البار بتحكم إلى منتصف الصدر ثم ادفعه لأعلى دون ارتداد."},
+{id:"gym-incline-db-press",name:"Incline Dumbbell Press",muscle:"Chest",sets:3,reps:10,rest:90,how:"اضبط المقعد على ميل خفيف، ابدأ بالدمبل بجانب أعلى الصدر وادفعهما لأعلى ثم انزل ببطء."},
+{id:"gym-chest-fly",name:"Dumbbell Chest Fly",muscle:"Chest",sets:3,reps:12,rest:60,how:"على المقعد، افتح الذراعين بانثناء بسيط في المرفقين ثم اجمعهما فوق الصدر بتحكم."},
+{id:"gym-cable-fly",name:"Cable Chest Fly",muscle:"Chest",sets:3,reps:12,rest:60,how:"قف بين الكابلين وخذ خطوة للأمام، اجمع اليدين أمام الصدر ثم ارجع ببطء."},
+{id:"gym-lat-pulldown",name:"Lat Pulldown",muscle:"Back",sets:3,reps:10,rest:75,how:"اسحب المقبض إلى أعلى الصدر مع توجيه المرفقين لأسفل، ثم اتركه يصعد بتحكم."},
+{id:"gym-seated-row",name:"Seated Cable Row",muscle:"Back",sets:3,reps:10,rest:75,how:"اجلس وظهرك محايد، اسحب المقبض نحو أسفل البطن واجمع لوحي الكتف ثم ارجع ببطء."},
+{id:"gym-one-arm-row",name:"One-Arm Dumbbell Row",muscle:"Back",sets:3,reps:10,rest:60,how:"اسند يدًا وركبة على المقعد، اسحب الدمبل باتجاه الحوض مع ثبات الجذع."},
+{id:"gym-back-extension",name:"Back Extension",muscle:"Back",sets:2,reps:12,rest:60,how:"على جهاز الظهر، انحنِ من مفصل الورك ثم ارفع الجذع حتى الاستقامة فقط دون المبالغة في التقوس."},
+{id:"gym-shoulder-press",name:"Shoulder Press",muscle:"Shoulders",sets:3,reps:10,rest:75,how:"اجلس مع دعم الظهر، ادفع الدمبل لأعلى فوق الكتفين ثم انزل حتى مستوى مريح."},
+{id:"gym-lateral-raise",name:"Lateral Raise",muscle:"Shoulders",sets:3,reps:12,rest:60,how:"ارفع الدمبلين جانبًا حتى مستوى الكتف مع ثني بسيط للمرفقين، ثم انزل ببطء."},
+{id:"gym-rear-delt-fly",name:"Rear Delt Fly",muscle:"Shoulders",sets:3,reps:12,rest:60,how:"انحنِ للأمام بظهر محايد وافتح الذراعين جانبًا مع تركيز الحركة على خلف الكتف."},
+{id:"gym-face-pull",name:"Face Pull",muscle:"Shoulders",sets:3,reps:12,rest:60,how:"اسحب الحبل باتجاه الوجه مع فتح اليدين للخارج ورفع المرفقين، ثم ارجع بتحكم."},
+{id:"gym-barbell-curl",name:"Barbell Curl",muscle:"Arms",sets:3,reps:10,rest:60,how:"اثبت المرفقين بجانب الجسم وارفع البار بثني الكوع، ثم انزل ببطء دون تأرجح."},
+{id:"gym-hammer-curl",name:"Hammer Curl",muscle:"Arms",sets:3,reps:10,rest:60,how:"امسك الدمبلين والكفان متقابلان، ارفع الوزن دون تحريك المرفقين ثم انزل بتحكم."},
+{id:"gym-triceps-pushdown",name:"Triceps Pushdown",muscle:"Arms",sets:3,reps:12,rest:60,how:"ثبّت المرفقين بجانب الجسم وادفع المقبض لأسفل حتى امتداد الذراع ثم ارجع ببطء."},
+{id:"gym-overhead-extension",name:"Overhead Triceps Extension",muscle:"Arms",sets:3,reps:10,rest:60,how:"ارفع دمبل فوق الرأس، اثنِ المرفقين خلف الرأس ثم مد الذراعين مع ثباتهما."},
+{id:"gym-squat",name:"Barbell Squat",muscle:"Legs",sets:3,reps:8,rest:120,how:"ضع البار بأمان على أعلى الظهر، انزل بثني الورك والركبتين مع ثبات القدمين ثم اصعد."},
+{id:"gym-leg-press",name:"Leg Press",muscle:"Legs",sets:3,reps:12,rest:90,how:"ضع القدمين على المنصة، انزل حتى مدى مريح مع عدم رفع الحوض ثم ادفع دون قفل الركبتين."},
+{id:"gym-leg-extension",name:"Leg Extension",muscle:"Legs",sets:3,reps:12,rest:60,how:"اضبط الجهاز، مد الركبتين حتى قرب الاستقامة ثم انزل ببطء."},
+{id:"gym-leg-curl",name:"Leg Curl",muscle:"Legs",sets:3,reps:12,rest:60,how:"اثنِ الركبتين لسحب الوسادة ثم أعد الساقين ببطء دون ترك الأوزان تسقط."},
+{id:"gym-calf-raise",name:"Standing Calf Raise",muscle:"Calves",sets:3,reps:15,rest:45,how:"انزل بالكعبين لمدى مريح ثم ارفع نفسك على مشط القدم واثبت لحظة."},
+{id:"gym-seated-calf",name:"Seated Calf Raise",muscle:"Calves",sets:3,reps:15,rest:45,how:"مع ثبات مقدمة القدم، ارفع الكعبين لأعلى ثم انزل ببطء لتمديد السمانة."},
+{id:"gym-crunch-machine",name:"Cable Crunch",muscle:"Abs",sets:3,reps:12,rest:45,how:"اركع أمام الكابل واسحب الجذع لأسفل بتقريب الأضلاع من الحوض دون سحب بالذراعين."},
+{id:"gym-hanging-knee",name:"Hanging Knee Raise",muscle:"Abs",sets:3,reps:10,rest:60,how:"تعلق بثبات وارفع الركبتين نحو الصدر دون تأرجح، ثم انزل ببطء."},
+{id:"gym-plank",name:"Weighted Plank",muscle:"Abs",sets:3,reps:30,rest:45,how:"اتخذ وضع البلانك مع شد البطن والحوض في خط واحد. ابدأ دون وزن حتى تتقن الوضع."},
+{id:"gym-hip-thrust",name:"Barbell Hip Thrust",muscle:"Glutes",sets:3,reps:10,rest:75,how:"اسند أعلى الظهر على المقعد وضع البار على الحوض، ارفع الحوض حتى استقامة الجذع ثم انزل."},
+{id:"gym-cable-kickback",name:"Cable Glute Kickback",muscle:"Glutes",sets:3,reps:12,rest:60,how:"ثبت الكاحل بالكابل وادفع الساق للخلف مع ثبات الحوض ثم عد ببطء."},
+{id:"gym-adductor",name:"Hip Adductor Machine",muscle:"Legs",sets:2,reps:15,rest:45,how:"اضبط الجهاز وقرّب الفخذين للداخل بتحكم ثم افتحهما ببطء إلى مدى مريح."},
+{id:"gym-abductor",name:"Hip Abductor Machine",muscle:"Glutes",sets:2,reps:15,rest:45,how:"ادفع الركبتين للخارج ضد المقاومة مع ثبات الجذع ثم عد ببطء."},
+{id:"gym-shrug",name:"Dumbbell Shrug",muscle:"Shoulders",sets:3,reps:12,rest:60,how:"امسك الدمبلين وارفع الكتفين لأعلى دون تدويرهما، ثم اخفضهما بتحكم."},
+{id:"gym-deadlift",name:"Romanian Deadlift",muscle:"Legs",sets:3,reps:8,rest:120,how:"امسك البار أمام الفخذين وادفع الورك للخلف مع ظهر محايد، انزل حتى شد خلف الفخذ ثم قف."}
+];
 function homeIllustration(ex){
  const kind=ex.kind||"stand";
  const poses={
@@ -65,6 +98,17 @@ function renderHomeLibrary(){
  return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><div class="exercise-image-actions"><label class="secondary-btn image-upload-label" for="home-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="home-image-'+x.id+'" type="file" accept="image/*" data-home-image="'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-home-image-remove="'+x.id+'">حذف الصورة</button>':'')+'</div><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>';
  }).join("")+'</div>';
 }
+function renderGymLibrary(){
+ const host=$("#gymLibrary");if(!host)return;
+ const muscle=$("#muscleFilter").value;
+ const items=gymCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
+ host.hidden=selectedMode!=="Gym";
+ host.innerHTML=selectedMode!=="Gym"?"":'<div class="home-library-head"><div><b>مكتبة تمارين الجيم</b><small>تمارين بالأوزان والأجهزة — أضف صورك الخاصة</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>{
+ const image=data.gymImages[x.id];
+ const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة تمرين '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة لهذا التمرين</span><small>أضف صورة التمرين من هاتفك</small></div>';
+ return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+' تكرار</small><div class="exercise-image-actions"><label class="secondary-btn image-upload-label" for="gym-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="gym-image-'+x.id+'" type="file" accept="image/*" data-exercise-image="gym:'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-exercise-image-remove="gym:'+x.id+'">حذف الصورة</button>':'')+'</div><button class="primary-btn home-add-btn" data-gym-add="'+x.id+'">＋ أضف لتماريني</button></div></article>';
+ }).join("")+'</div>';
+}
 function render(){
  $("#exerciseCount").textContent=data.exercises.length;
  $("#totalCount").textContent=data.history.length;
@@ -73,7 +117,7 @@ function render(){
  $("#weightValue").innerHTML=(data.weight??"—")+' <small>kg</small>';
  $("#streakValue").textContent=data.streak||0;
  const muscle=$("#muscleFilter").value;
- renderHomeLibrary();
+ renderHomeLibrary();renderGymLibrary();
  $("#exerciseList").previousElementSibling?.classList.toggle("personal-library-label",selectedMode==="Home");
  const list=data.exercises.filter(x=>x.mode===selectedMode&&(muscle==="all"||x.muscle===muscle));
  $("#exerciseList").innerHTML=list.length?list.map(x=>`<article class="exercise-item"><div class="exercise-icon">${x.mode==="Gym"?"🏋️":"🤸"}</div><div class="exercise-info"><b>${esc(x.name)}</b><small>${esc(x.muscle)} · ${x.mode} · راحة ${x.rest||90} ثانية</small></div><span class="exercise-meta">${x.sets} × ${x.reps}</span><div class="item-actions"><button class="mini-btn" data-start="${x.id}">ابدأ</button><button class="mini-btn" data-delete="${x.id}">×</button></div></article>`).join(""):'<div class="empty-state"><span>🔎</span><b>مفيش تمارين في القسم ده لسه</b><p>اضغط «تمرين جديد» عشان تضيف أول تمرين.</p></div>';
@@ -168,7 +212,7 @@ document.addEventListener("click",e=>{
 },true);
 
 document.addEventListener("change",e=>{
- const input=e.target.closest("[data-home-image]");
+ const input=e.target.closest("[data-home-image],[data-exercise-image]");
  if(!input||!input.files||!input.files[0])return;
  const file=input.files[0];
  if(!file.type.startsWith("image/")){toast("اختار ملف صورة صالح");return}
@@ -181,8 +225,9 @@ document.addEventListener("change",e=>{
    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
    const dataUrl=canvas.toDataURL("image/jpeg",0.78);
-   data.homeImages=data.homeImages||{};data.homeImages[input.dataset.homeImage]=dataUrl;
-   try{save();toast("تم حفظ صورة التمرين على جهازك")}catch(err){delete data.homeImages[input.dataset.homeImage];toast("مساحة التخزين غير كافية؛ جرّب صورة أصغر")}
+   const [mode,id]=input.dataset.exerciseImage?input.dataset.exerciseImage.split(":"):["home",input.dataset.homeImage];
+   const bucket=mode==="gym"?"gymImages":"homeImages";data[bucket]=data[bucket]||{};data[bucket][id]=dataUrl;
+   try{save();toast("تم حفظ صورة التمرين على جهازك")}catch(err){delete data[bucket][id];toast("مساحة التخزين غير كافية؛ جرّب صورة أصغر")}
   };
   img.onerror=()=>toast("تعذر قراءة الصورة");
   img.src=reader.result;
@@ -191,10 +236,10 @@ document.addEventListener("change",e=>{
  reader.readAsDataURL(file);
 });
 document.addEventListener("click",e=>{
- const remove=e.target.closest("[data-home-image-remove]");
- if(remove&&confirm("تحذف الصورة الخاصة بهذا التمرين؟")){delete data.homeImages[remove.dataset.homeImageRemove];save();toast("تم حذف الصورة")}
+ const remove=e.target.closest("[data-home-image-remove],[data-exercise-image-remove]");
+ if(remove&&confirm("تحذف الصورة الخاصة بهذا التمرين؟")){if(remove.dataset.exerciseImageRemove){const [mode,id]=remove.dataset.exerciseImageRemove.split(":");delete (mode==="gym"?data.gymImages:data.homeImages)[id]}else delete data.homeImages[remove.dataset.homeImageRemove];save();render();toast("تم حذف الصورة")}
 });
-document.addEventListener("click",e=>{const add=e.target.closest("[data-home-add]");if(add){const x=homeCatalog.find(v=>v.id===add.dataset.homeAdd);if(x&&!data.exercises.some(v=>v.id==="home-"+x.id)){data.exercises.push({id:"home-"+x.id,name:x.name,mode:"Home",muscle:x.muscle,sets:x.sets,reps:x.reps,rest:x.rest,how:x.how});save();toast("تمت إضافة التمرين لقائمتك")}else if(x)toast("التمرين موجود بالفعل في قائمتك")}const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
+document.addEventListener("click",e=>{const gymAdd=e.target.closest("[data-gym-add]");if(gymAdd){const x=gymCatalog.find(v=>v.id===gymAdd.dataset.gymAdd);if(x&&!data.exercises.some(v=>v.id==="gym-"+x.id)){data.exercises.push({id:"gym-"+x.id,name:x.name,mode:"Gym",muscle:x.muscle,sets:x.sets,reps:x.reps,rest:x.rest,how:x.how});save();toast("تمت إضافة التمرين لقائمتك")}else if(x)toast("التمرين موجود بالفعل في قائمتك")}const add=e.target.closest("[data-home-add]");if(add){const x=homeCatalog.find(v=>v.id===add.dataset.homeAdd);if(x&&!data.exercises.some(v=>v.id==="home-"+x.id)){data.exercises.push({id:"home-"+x.id,name:x.name,mode:"Home",muscle:x.muscle,sets:x.sets,reps:x.reps,rest:x.rest,how:x.how});save();toast("تمت إضافة التمرين لقائمتك")}else if(x)toast("التمرين موجود بالفعل في قائمتك")}const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
