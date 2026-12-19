@@ -53,11 +53,15 @@ function homeIllustration(ex){
  const figure=(parts,dx)=>'<g transform="translate('+dx+',0)"><circle cx="62" cy="18" r="10" class="anatomy-head"/><path d="M53 30 Q62 26 71 30 L76 53 Q62 61 48 53 Z" class="anatomy-torso"/><path d="'+parts.join(" ")+'" class="anatomy-limbs"/><g class="anatomy-joints"><circle cx="62" cy="30" r="4"/><circle cx="62" cy="54" r="4"/><circle cx="43" cy="62" r="3"/><circle cx="76" cy="62" r="3"/></g><ellipse cx="'+highlight[0]+'" cy="'+highlight[1]+'" rx="10" ry="7" class="anatomy-target"/></g>';
  return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم توضيحي لوضعيتي البداية والنهاية لتمرين '+esc(ex.name)+'"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g><path class="anatomy-arrow" d="M166 59h26m-8 -7 8 7 -8 7"/></svg>';
 }
-const homeImageTiles={"wide-push-up":2,"incline-push-up":4,"superman":17,"bird-dog":16,"pike-push-up":6,"chair-dip":26,"bodyweight-squat":7,"reverse-lunge":11,"glute-bridge":12,"donkey-kick":15,"calf-raise":14,"single-leg-calf":14,"plank":18,"mountain-climber":20,"wall-sit":27};
+const homeImageTiles={"wide-push-up":[1,2],"incline-push-up":[1,4],"superman":[1,17],"bird-dog":[1,16],"pike-push-up":[1,6],"close-push-up":[2,3],"chair-dip":[2,8],"bodyweight-squat":[1,7],"reverse-lunge":[3,14],"glute-bridge":[1,12],"donkey-kick":[1,15],"fire-hydrant":[2,25],"calf-raise":[2,26],"single-leg-calf":[2,26],"plank":[1,18],"crunch":[2,21],"mountain-climber":[1,20],"burpee":[3,10],"wall-sit":[1,27]};
+const homeSheetFiles={1:"home-library-sheet.webp",2:"home-library-sheet-2.webp",3:"home-library-sheet-3.webp"};
+const homeSheetLayouts={1:[3,9],2:[5,6],3:[3,9]};
 function homeSheetArt(id){
- const n=homeImageTiles[id];if(!n)return "";
- const col=(n-1)%3,row=Math.floor((n-1)/3);
- return '<div class="home-exercise-art sheet-art" role="img" aria-label="شرح الحركة: '+id+'" style="--sheet-x:'+([0,50,100][col])+'%;--sheet-y:'+(row*12.5)+'%"></div>';
+ const data=homeImageTiles[id];if(!data)return "";
+ const [sheet,n]=data,[cols,rows]=homeSheetLayouts[sheet];
+ const col=(n-1)%cols,row=Math.floor((n-1)/cols);
+ const x=cols===1?0:col/(cols-1)*100,y=rows===1?0:row/(rows-1)*100;
+ return '<div class="home-exercise-art sheet-art" role="img" aria-label="شرح الحركة: '+id+'" style="--sheet-image:url(./assets/exercises/'+homeSheetFiles[sheet]+');--sheet-size:'+(cols*100)+'% '+(rows*100)+'%;--sheet-x:'+x+'%;--sheet-y:'+y+'%"></div>';
 }
 function renderHomeLibrary(){
  const host=$("#homeLibrary");if(!host)return;
