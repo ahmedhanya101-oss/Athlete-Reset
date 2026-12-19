@@ -130,36 +130,26 @@ function renderPrepLibraries(){
 }
 
 function homeIllustration(ex){
- const key=((ex.id||"")+" "+(ex.name||"")+" "+(ex.how||"")).toLowerCase();
- let kind=ex.kind||"stand";
- if(/push|press|fly|dip|plank|mountain|burpee|inchworm/.test(key))kind="floor";
- if(/squat|leg.press|leg extension|leg curl|deadlift|romanian|lunge|calf|hip thrust|glute bridge/.test(key))kind="squat";
- if(/row|pulldown|face.pull|curl|kickback|shrug/.test(key))kind="row";
- if(/arm.circle|wall.slide|shoulder.roll|neck|wrist|stretch|rotation|march|high.knee|leg.swing/.test(key))kind="stand";
- if(/bird.dog|donkey|fire.hydrant|cat.cow|adductor.rockback/.test(key))kind="floor";
- if(/bridge|hip.thrust/.test(key))kind="bridge";
- if(/lunge/.test(key))kind="lunge";
- if(/plank|mountain|inchworm/.test(key))kind="plank";
- if(/dip/.test(key))kind="dip";
- if(/pike/.test(key))kind="pike";
- if(/incline.push/.test(key))kind="incline";
- const poses={
- floor:[["M18 53 L43 61 L76 61 L103 61","M43 61 L31 82 L16 82","M76 61 L89 81 L108 81","M18 53 L8 49"],["M18 48 L43 56 L76 56 L103 56","M43 56 L31 82 L16 82","M76 56 L89 81 L108 81","M18 48 L8 44"]],
- incline:[["M18 53 L43 61 L76 61 L103 61","M43 61 L31 82 L16 82","M76 61 L89 81 L108 81"],["M18 48 L43 56 L76 56 L103 56","M43 56 L31 82 L16 82","M76 56 L89 81 L108 81"]],
- pike:[["M18 78 L43 55 L73 34 L101 68","M43 55 L25 82","M73 34 L91 24"],["M18 78 L43 55 L73 34 L101 68","M43 55 L25 82","M73 34 L91 24"]],
- squat:[["M62 27 L62 51 L45 64 L34 84","M62 51 L80 64 L94 84","M62 37 L39 47 L30 60","M62 37 L85 47 L94 60"],["M62 27 L57 48 L39 63 L34 84","M57 48 L83 63 L98 84","M60 36 L39 46 L30 59","M60 36 L84 46 L95 59"]],
- lunge:[["M62 27 L62 49 L44 61 L26 83","M62 49 L86 58 L105 80","M62 36 L39 46 L31 58","M62 36 L84 46 L93 58"],["M62 27 L57 48 L39 63 L25 83","M57 48 L88 59 L107 80","M60 36 L38 46 L30 58","M60 36 L85 46 L95 58"]],
- bridge:[["M15 70 L39 70 L62 52 L83 57 L107 80","M62 52 L56 81","M83 57 L91 81"],["M15 70 L39 70 L62 40 L83 51 L107 80","M62 40 L56 81","M83 51 L91 81"]],
- plank:[["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"],["M18 54 L43 62 L76 62 L103 62","M43 62 L33 83 L16 83","M76 62 L89 82 L108 82"]],
- dip:[["M58 28 L58 51 L39 64 L39 83","M58 51 L79 64 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"],["M58 28 L58 45 L39 59 L39 83","M58 45 L79 59 L79 83","M58 37 L32 47 L18 47","M58 37 L84 47 L100 47"]],
- row:[["M62 28 L55 53 L39 63 L30 82","M55 53 L78 63 L94 82","M58 37 L39 45 L28 55","M58 37 L79 43 L91 53"],["M62 28 L55 53 L39 63 L30 82","M55 53 L78 63 L94 82","M58 37 L44 52 L57 57","M58 37 L73 52 L59 57"]],
- stand:[["M62 27 L62 54 L48 82","M62 54 L77 82","M62 37 L39 49 L30 62","M62 37 L85 49 L94 62"],["M62 27 L62 54 L48 82","M62 54 L77 82","M62 37 L31 42 L23 52","M62 37 L93 42 L101 52"]]
+ const muscle=String(ex.muscle||ex.area||"Full Body").toLowerCase();
+ const key=(String(ex.id||"")+" "+String(ex.name||"")+" "+String(ex.how||"")).toLowerCase();
+ let group="full";
+ if(/chest|pec|push|fly|bench/.test(muscle+" "+key))group="chest";
+ else if(/back|lat|row|pulldown|superman/.test(muscle+" "+key))group="back";
+ else if(/shoulder|delt|arm|biceps|triceps|curl|wrist/.test(muscle+" "+key))group="arms";
+ else if(/abs|core|abdom|crunch|plank/.test(muscle+" "+key))group="core";
+ else if(/glute|hip|hamstring|quad|leg|calf|lunge|squat/.test(muscle+" "+key))group="legs";
+ else if(/neck/.test(muscle+" "+key))group="neck";
+ const spots={
+ chest:'<path d="M42 35 Q50 28 59 37 Q56 45 49 46 Q42 44 42 35 M61 37 Q70 28 78 35 Q78 44 70 46 Q63 45 61 37"/>',
+ back:'<path d="M45 34 Q60 29 75 34 L72 52 Q60 59 48 52 Z"/>',
+ arms:'<path d="M39 35 Q33 37 30 51 L34 65 L40 62 L42 48 Z M78 35 Q84 37 87 51 L83 65 L77 62 L75 48 Z"/>',
+ core:'<path d="M49 45 Q60 41 71 45 L69 67 Q60 72 51 67 Z"/>',
+ legs:'<path d="M49 68 L60 69 L58 91 L54 110 L45 110 L47 88 Z M62 69 L73 68 L75 88 L77 110 L68 110 L64 91 Z"/>',
+ neck:'<path d="M55 24 L66 24 L67 34 L54 34 Z"/>',
+ full:'<path d="M42 35 Q60 27 78 35 L74 66 L72 91 L77 110 L67 110 L60 85 L53 110 L44 110 L49 88 L46 66 Z M39 35 L30 53 L35 66 L41 63 L43 48 Z M81 35 L90 53 L85 66 L79 63 L77 48 Z"/>'
  };
- const frames=poses[kind]||poses.stand, muscle=ex.muscle||ex.area||"Full Body";
- const target=({Chest:[62,43],Back:[77,48],Shoulders:[62,34],Arms:[42,51],Legs:[76,72],Glutes:[78,60],Calves:[88,76],Abs:[62,53],Forearms:[39,57],"Full Body":[62,52],Hips:[76,60],"Inner Thighs":[68,72],Abdominals:[62,52],Neck:[62,22],"Side Body":[72,43],Ankles:[88,82]})[muscle]||[62,52];
- const figure=(parts,dx)=>'<g transform="translate('+dx+',0)"><circle cx="62" cy="17" r="9" class="anatomy-head"/><path d="M55 29 Q62 26 69 29 L73 51 Q62 57 51 51 Z" class="anatomy-torso"/><path d="'+parts.join(" ")+'" class="anatomy-limbs"/><g class="anatomy-joints"><circle cx="62" cy="29" r="3.5"/><circle cx="62" cy="51" r="3.5"/></g><ellipse cx="'+target[0]+'" cy="'+target[1]+'" rx="9" ry="6" class="anatomy-target"/></g>';
- const arrow=/hold|stretch|wall.sit/.test(key)?'<path class="anatomy-arrow" d="M166 62h25"/>':'<path class="anatomy-arrow" d="M166 62h26m-8 -7 8 7 -8 7"/>';
- return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم تشريحي توضيحي لتمرين '+esc(ex.name)+'، وضعية البداية والنهاية"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g>'+arrow+'</svg>';
+ const body=(x,back)=>'<g transform="translate('+x+',0)"><circle class="anat-skin" cx="60" cy="15" r="10"/><path class="anat-skin" d="M53 26 L67 26 L72 34 L78 39 L82 61 L75 64 L72 49 L74 68 L70 91 L77 111 L66 113 L60 88 L54 113 L43 111 L50 91 L46 68 L45 49 L42 64 L35 61 L39 39 L48 34 Z"/><path class="anat-muscle '+(back?"anat-back":"anat-front")+'" d="'+(back?'<path d="M47 35 Q60 29 73 35 L70 57 Q60 63 50 57 Z"/>':spots[group].replace(/^<path /,'').replace(/\/>$/,''))+'"/><path class="anat-outline" d="M53 26 L48 34 L39 39 L35 61 M67 26 L72 34 L82 39 L85 61 M46 68 L43 111 L54 113 L60 88 L66 113 L77 111 L74 68"/><path class="anat-midline" d="M60 35 L60 85"/></g>';
+ return '<svg class="home-exercise-art anatomy-art" viewBox="0 0 240 132" role="img" aria-label="رسم تشريحي يوضح العضلات المستهدفة في تمرين '+esc(ex.name||"")+'"><rect class="anat-card" x="2" y="2" width="236" height="128" rx="12"/>'+body(4,false)+body(112,true)+'<text class="anat-caption" x="64" y="125">FRONT</text><text class="anat-caption" x="172" y="125">BACK</text><text class="anat-target-label" x="120" y="14">TARGET MUSCLES</text></svg>';
 }
 const homeImageTiles={"wide-push-up":2,"incline-push-up":4,"superman":17,"bird-dog":16,"pike-push-up":6,"close-push-up":3,"chair-dip":26,"bodyweight-squat":7,"reverse-lunge":11,"donkey-kick":15,"calf-raise":14,"single-leg-calf":14,"plank":18,"mountain-climber":20,"wall-sit":27};
 function renderHomeLibrary(){
