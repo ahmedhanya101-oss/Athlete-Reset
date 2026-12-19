@@ -89,6 +89,16 @@ const stretchCatalog=[
 {id:"glute-stretch",name:"Figure-Four Glute Stretch",area:"Glutes",duration:"20–30 ثانية لكل جانب",how:"استلقِ على ظهرك وضع كاحلًا فوق الركبة الأخرى، واسحب الفخذ السفلي نحوك بلطف."}
 ];
 function renderPrepLibraries(){
+ const ensurePrepHost=(id,title,subtitle,icon)=>{
+  if($("#"+id))return;
+  const section=document.createElement("section");
+  section.className="prep-section";
+  section.innerHTML='<div class="prep-section-title"><span>'+icon+'</span><div><b>'+title+'</b><small>'+subtitle+'</small></div></div><div id="'+id+'"></div>';
+  const anchor=$("#homeLibrary")||$("#gymLibrary")||$("#exerciseList");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(section,anchor);
+ };
+ ensurePrepHost("warmupLibrary","Warm-up","تسخين قبل بداية الحصة","🔥");
+ ensurePrepHost("stretchLibrary","Post-Workout Stretching","استطالة وتهدئة بعد الحصة","🧘");
  const renderCards=(hostId,title,subtitle,catalog,bucket,kind)=>{const host=$("#"+hostId);if(!host)return;host.innerHTML='<div class="home-library-head"><div><b>'+title+'</b><small>'+subtitle+'</small></div><span>'+catalog.length+' تمارين</span></div><div class="home-exercise-grid">'+catalog.map(x=>{const image=(data[bucket]||{})[x.id];const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة</span><small>أضف صورة التمرين من هاتفك</small></div>';return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.area+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>المدة المقترحة: '+x.duration+'</small><div class="exercise-image-actions"><label class="image-upload-label" for="'+kind+'-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="'+kind+'-image-'+x.id+'" type="file" accept="image/*" data-routine-image="'+bucket+':'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-routine-image-remove="'+bucket+':'+x.id+'">حذف الصورة</button>':'')+'</div></div></article>'}).join("")+'</div>'};
  renderCards("warmupLibrary","تمارين التسخين قبل التمرين","حوالي 5–8 دقائق — ابدأ بهدوء وزد الحركة تدريجيًا",warmupCatalog,"warmupImages","warmup");
  renderCards("stretchLibrary","تمارين الاستطالة بعد التمرين","حوالي 5–8 دقائق — ثبات هادئ دون نط أو ألم",stretchCatalog,"stretchImages","stretch");
@@ -272,5 +282,5 @@ document.addEventListener("click",e=>{const gymAdd=e.target.closest("[data-gym-a
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=22").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=23").catch(()=>{}));
 render();
