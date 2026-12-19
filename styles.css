@@ -30,6 +30,14 @@
 
 
 
-/* Individually cropped exercise tiles arranged in a 3x9 atlas */
-.sheet-art{width:100%;aspect-ratio:2.05/1;min-height:150px;background-image:url("./assets/exercises/exercise-library-atlas.webp");background-repeat:no-repeat;background-size:300% 900%;background-position:var(--sheet-x,0%) var(--sheet-y,0%);border-radius:14px;background-color:#06252b}
-@media(max-width:420px){.sheet-art{min-height:142px}}
+
+/* Personal exercise image uploads */
+.home-exercise-art.image-placeholder{width:100%;height:170px;min-height:170px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed #39727a;border-radius:14px;background:linear-gradient(145deg,#0b242a,#102f35);color:#a9c8c9}
+.image-placeholder span{font-size:13px;font-weight:700}
+.image-placeholder small{font-size:11px;color:#77999b}
+.personal-exercise-image{display:block;width:100%;height:170px;object-fit:contain;background:#071b20;border-radius:14px}
+.exercise-image-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.image-upload-label,.image-remove-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #2b7079;border-radius:10px;padding:9px 12px;background:#102c32;color:#7de5df;font:inherit;font-size:11px;cursor:pointer}
+.home-image-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.image-remove-btn{border-color:#70464a;color:#e6a6a6;background:#2b1b20}
+@media(max-width:420px){.home-exercise-art.image-placeholder,.personal-exercise-image{height:155px;min-height:155px}}
