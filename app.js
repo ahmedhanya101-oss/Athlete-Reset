@@ -68,6 +68,32 @@ const gymCatalog=[
 {id:"gym-shrug",name:"Dumbbell Shrug",muscle:"Shoulders",sets:3,reps:12,rest:60,how:"امسك الدمبلين وارفع الكتفين لأعلى دون تدويرهما، ثم اخفضهما بتحكم."},
 {id:"gym-deadlift",name:"Romanian Deadlift",muscle:"Legs",sets:3,reps:8,rest:120,how:"امسك البار أمام الفخذين وادفع الورك للخلف مع ظهر محايد، انزل حتى شد خلف الفخذ ثم قف."}
 ];
+
+const warmupCatalog=[
+{id:"march",name:"March in Place",area:"Full Body",duration:"60 ثانية",how:"امشِ في مكانك مع رفع الركبتين بالتبادل وتحريك الذراعين بشكل طبيعي. ابدأ بهدوء ثم زد السرعة تدريجيًا."},
+{id:"arm-circles",name:"Arm Circles",area:"Shoulders",duration:"30 ثانية لكل اتجاه",how:"افرد الذراعين إلى الجانبين واصنع دوائر صغيرة ثم أكبر تدريجيًا، وبعدها اعكس الاتجاه."},
+{id:"shoulder-rolls",name:"Shoulder Rolls",area:"Shoulders",duration:"30 ثانية",how:"ارفع الكتفين ولفهما للخلف ثم للأمام بحركة مريحة ومنتظمة."},
+{id:"hip-circles",name:"Hip Circles",area:"Hips",duration:"30 ثانية لكل اتجاه",how:"ضع يديك على الحوض وحرّك الحوض في دوائر واسعة ومتحكم فيها دون ألم."},
+{id:"leg-swings",name:"Leg Swings",area:"Legs",duration:"10 لكل رجل",how:"استند إلى حائط، وأرجح الساق للأمام والخلف بمدى مريح مع ثبات الجذع."},
+{id:"bodyweight-squat",name:"Bodyweight Squat",area:"Legs",duration:"10 تكرارات",how:"نفّذ 10 قرفصاءات بوزن الجسم ببطء وتحكم، مع توجيه الركبتين نحو اتجاه أصابع القدم."},
+{id:"inchworm",name:"Inchworm Walkout",area:"Full Body",duration:"5 تكرارات",how:"انحنِ وضع اليدين على الأرض وامشِ بهما للأمام حتى وضع بلانك مرتفع، ثم ارجع بهما نحو القدمين بهدوء."}
+];
+const stretchCatalog=[
+{id:"chest-stretch",name:"Doorway Chest Stretch",area:"Chest",duration:"20–30 ثانية لكل جانب",how:"ضع الساعد على إطار باب بزاوية مريحة، وتقدم بالجسم قليلًا حتى تشعر بتمدد خفيف في الصدر. لا تدفع الكتف للألم."},
+{id:"cross-body-shoulder",name:"Cross-Body Shoulder Stretch",area:"Shoulders",duration:"20–30 ثانية لكل جانب",how:"اسحب ذراعًا مفرودة بلطف أمام الصدر بالذراع الأخرى، مع إبقاء الكتف منخفضًا."},
+{id:"triceps-stretch",name:"Overhead Triceps Stretch",area:"Arms",duration:"20–30 ثانية لكل جانب",how:"ارفع ذراعًا واثنِ الكوع خلف الرأس، وساعده باليد الأخرى برفق دون ضغط قوي."},
+{id:"lat-stretch",name:"Child's Pose Lat Stretch",area:"Back",duration:"20–30 ثانية",how:"من وضع الركوع، مد الذراعين للأمام واجلس بالحوض للخلف، وتنفس بهدوء مع إطالة الظهر."},
+{id:"hamstring-stretch",name:"Standing Hamstring Stretch",area:"Legs",duration:"20–30 ثانية لكل رجل",how:"ضع كعب قدم أمامك مع ثني بسيط للركبة، وادفع الحوض للخلف مع ظهر محايد حتى تشعر بتمدد خلف الفخذ."},
+{id:"quad-stretch",name:"Standing Quad Stretch",area:"Legs",duration:"20–30 ثانية لكل رجل",how:"قف مستندًا إلى حائط، أمسك الكاحل خلفك وقرّب الكعب برفق نحو المؤخرة مع ضم الركبتين."},
+{id:"calf-stretch",name:"Wall Calf Stretch",area:"Calves",duration:"20–30 ثانية لكل رجل",how:"ضع يديك على الحائط وأرجع قدمًا للخلف مع بقاء كعبها على الأرض واثنِ الركبة الأمامية."},
+{id:"glute-stretch",name:"Figure-Four Glute Stretch",area:"Glutes",duration:"20–30 ثانية لكل جانب",how:"استلقِ على ظهرك وضع كاحلًا فوق الركبة الأخرى، واسحب الفخذ السفلي نحوك بلطف."}
+];
+function renderPrepLibraries(){
+ const renderCards=(hostId,title,subtitle,catalog,bucket,kind)=>{const host=$("#"+hostId);if(!host)return;host.innerHTML='<div class="home-library-head"><div><b>'+title+'</b><small>'+subtitle+'</small></div><span>'+catalog.length+' تمارين</span></div><div class="home-exercise-grid">'+catalog.map(x=>{const image=(data[bucket]||{})[x.id];const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة</span><small>أضف صورة التمرين من هاتفك</small></div>';return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.area+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>المدة المقترحة: '+x.duration+'</small><div class="exercise-image-actions"><label class="image-upload-label" for="'+kind+'-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="'+kind+'-image-'+x.id+'" type="file" accept="image/*" data-routine-image="'+bucket+':'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-routine-image-remove="'+bucket+':'+x.id+'">حذف الصورة</button>':'')+'</div></div></article>'}).join("")+'</div>'};
+ renderCards("warmupLibrary","تمارين التسخين قبل التمرين","حوالي 5–8 دقائق — ابدأ بهدوء وزد الحركة تدريجيًا",warmupCatalog,"warmupImages","warmup");
+ renderCards("stretchLibrary","تمارين الاستطالة بعد التمرين","حوالي 5–8 دقائق — ثبات هادئ دون نط أو ألم",stretchCatalog,"stretchImages","stretch");
+}
+
 function homeIllustration(ex){
  const kind=ex.kind||"stand";
  const poses={
@@ -117,6 +143,7 @@ function render(){
  $("#weightValue").innerHTML=(data.weight??"—")+' <small>kg</small>';
  $("#streakValue").textContent=data.streak||0;
  const muscle=$("#muscleFilter").value;
+ try{renderPrepLibraries()}catch(err){console.error("Warm-up / stretching:",err)}
  try{renderHomeLibrary()}catch(err){console.error("Home library:",err)}
  try{renderGymLibrary()}catch(err){console.error("Gym library:",err);const host=$("#gymLibrary");if(host){host.hidden=false;host.innerHTML='<div class="empty-state"><b>تعذر تحميل مكتبة الجيم</b><p>أعد تحميل التطبيق وحاول مرة أخرى.</p></div>'}}
  $("#exerciseList").previousElementSibling?.classList.toggle("personal-library-label",selectedMode==="Home");
@@ -213,7 +240,7 @@ document.addEventListener("click",e=>{
 },true);
 
 document.addEventListener("change",e=>{
- const input=e.target.closest("[data-home-image],[data-exercise-image]");
+ const input=e.target.closest("[data-home-image],[data-exercise-image],[data-routine-image]");
  if(!input||!input.files||!input.files[0])return;
  const file=input.files[0];
  if(!file.type.startsWith("image/")){toast("اختار ملف صورة صالح");return}
@@ -226,8 +253,9 @@ document.addEventListener("change",e=>{
    const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
    const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
    const dataUrl=canvas.toDataURL("image/jpeg",0.78);
-   const [mode,id]=input.dataset.exerciseImage?input.dataset.exerciseImage.split(":"):["home",input.dataset.homeImage];
-   const bucket=mode==="gym"?"gymImages":"homeImages";data[bucket]=data[bucket]||{};data[bucket][id]=dataUrl;
+   const routine=input.dataset.routineImage;
+   const [mode,id]=routine?routine.split(":"):(input.dataset.exerciseImage?input.dataset.exerciseImage.split(":"):["home",input.dataset.homeImage]);
+   const bucket=routine?mode:(mode==="gym"?"gymImages":"homeImages");data[bucket]=data[bucket]||{};data[bucket][id]=dataUrl;
    try{save();toast("تم حفظ صورة التمرين على جهازك")}catch(err){delete data[bucket][id];toast("مساحة التخزين غير كافية؛ جرّب صورة أصغر")}
   };
   img.onerror=()=>toast("تعذر قراءة الصورة");
@@ -237,12 +265,12 @@ document.addEventListener("change",e=>{
  reader.readAsDataURL(file);
 });
 document.addEventListener("click",e=>{
- const remove=e.target.closest("[data-home-image-remove],[data-exercise-image-remove]");
- if(remove&&confirm("تحذف الصورة الخاصة بهذا التمرين؟")){if(remove.dataset.exerciseImageRemove){const [mode,id]=remove.dataset.exerciseImageRemove.split(":");delete (mode==="gym"?data.gymImages:data.homeImages)[id]}else delete data.homeImages[remove.dataset.homeImageRemove];save();render();toast("تم حذف الصورة")}
+ const remove=e.target.closest("[data-home-image-remove],[data-exercise-image-remove],[data-routine-image-remove]");
+ if(remove&&confirm("تحذف الصورة الخاصة بهذا التمرين؟")){if(remove.dataset.routineImageRemove){const [bucket,id]=remove.dataset.routineImageRemove.split(":");delete (data[bucket]||{})[id]}else if(remove.dataset.exerciseImageRemove){const [mode,id]=remove.dataset.exerciseImageRemove.split(":");delete (mode==="gym"?data.gymImages:data.homeImages)[id]}else delete data.homeImages[remove.dataset.homeImageRemove];save();render();toast("تم حذف الصورة")}
 });
 document.addEventListener("click",e=>{const gymAdd=e.target.closest("[data-gym-add]");if(gymAdd){const x=gymCatalog.find(v=>v.id===gymAdd.dataset.gymAdd);if(x&&!data.exercises.some(v=>v.id==="gym-"+x.id)){data.exercises.push({id:"gym-"+x.id,name:x.name,mode:"Gym",muscle:x.muscle,sets:x.sets,reps:x.reps,rest:x.rest,how:x.how});save();render();toast("تمت إضافة التمرين لقائمتك")}else if(x)toast("التمرين موجود بالفعل في قائمتك")}const add=e.target.closest("[data-home-add]");if(add){const x=homeCatalog.find(v=>v.id===add.dataset.homeAdd);if(x&&!data.exercises.some(v=>v.id==="home-"+x.id)){data.exercises.push({id:"home-"+x.id,name:x.name,mode:"Home",muscle:x.muscle,sets:x.sets,reps:x.reps,rest:x.rest,how:x.how});save();toast("تمت إضافة التمرين لقائمتك")}else if(x)toast("التمرين موجود بالفعل في قائمتك")}const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=21").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=22").catch(()=>{}));
 render();
