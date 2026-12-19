@@ -64,3 +64,14 @@
 
 /* Real exercise photo cards */
 .home-exercise-art{width:100%;height:190px;object-fit:contain;background:#071318;border-radius:12px}.home-exercise-art.personal-exercise-image{object-fit:contain;padding:5px}
+
+/* Anatomical muscle-target illustrations */
+.anatomy-art{width:100%;height:auto;display:block;background:transparent}
+.anat-card{fill:rgba(18,42,48,.92);stroke:rgba(91,190,174,.28);stroke-width:1.2}
+.anat-skin{fill:#b9c8c5;stroke:#dce8e5;stroke-width:1.1}
+.anat-muscle{fill:#ff704f;stroke:#ffb08e;stroke-width:1.2;opacity:.98}
+.anat-back{fill:#ff704f}
+.anat-outline{fill:none;stroke:#e1ece9;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.anat-midline{fill:none;stroke:#6c8581;stroke-width:.8;stroke-dasharray:2 2}
+.anat-caption{fill:#b8d5cf;font-size:7px;font-weight:700;text-anchor:middle;letter-spacing:1px}
+.anat-target-label{fill:#ffab88;font-size:6px;font-weight:700;text-anchor:middle;letter-spacing:1px}
