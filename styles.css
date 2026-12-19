@@ -48,3 +48,11 @@
 .home-exercise-card .image-placeholder small{font-size:12px;color:#83b8ba}
 .home-exercise-card .personal-exercise-image{height:190px;width:100%;object-fit:contain;background:#07171c;border-radius:14px}
 .home-exercise-card .image-upload-label{min-height:42px;cursor:pointer}
+
+/* Gym exercise catalog */
+#gymLibrary[hidden],#homeLibrary[hidden]{display:none!important}
+#gymLibrary .home-library-head{margin:14px 0}
+#gymLibrary .home-exercise-card{min-width:0}
+#gymLibrary .home-exercise-copy{display:flex;flex-direction:column;gap:10px}
+#gymLibrary .home-exercise-copy p{line-height:1.8}
+#gymLibrary .image-placeholder{min-height:170px}
