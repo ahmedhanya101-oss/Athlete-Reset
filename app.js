@@ -76,7 +76,15 @@ const warmupCatalog=[
 {id:"hip-circles",name:"Hip Circles",area:"Hips",duration:"30 ثانية لكل اتجاه",how:"ضع يديك على الحوض وحرّك الحوض في دوائر واسعة ومتحكم فيها دون ألم."},
 {id:"leg-swings",name:"Leg Swings",area:"Legs",duration:"10 لكل رجل",how:"استند إلى حائط، وأرجح الساق للأمام والخلف بمدى مريح مع ثبات الجذع."},
 {id:"bodyweight-squat",name:"Bodyweight Squat",area:"Legs",duration:"10 تكرارات",how:"نفّذ 10 قرفصاءات بوزن الجسم ببطء وتحكم، مع توجيه الركبتين نحو اتجاه أصابع القدم."},
-{id:"inchworm",name:"Inchworm Walkout",area:"Full Body",duration:"5 تكرارات",how:"انحنِ وضع اليدين على الأرض وامشِ بهما للأمام حتى وضع بلانك مرتفع، ثم ارجع بهما نحو القدمين بهدوء."}
+{id:"inchworm",name:"Inchworm Walkout",area:"Full Body",duration:"5 تكرارات",how:"انحنِ وضع اليدين على الأرض وامشِ بهما للأمام حتى وضع بلانك مرتفع، ثم ارجع بهما نحو القدمين بهدوء."},
+ {id:"cat-cow",name:"Cat-Cow",area:"Back",duration:"8–10 تكرارات",how:"على اليدين والركبتين، قوّس الظهر لأعلى ثم اخفضه بلطف مع رفع الصدر، بحركة متزامنة مع التنفس."},
+ {id:"thoracic-rotation",name:"Standing Thoracic Rotation",area:"Back",duration:"8 لكل جانب",how:"قف والقدمان بعرض الحوض، ضع اليدين أمام الصدر ولف الجزء العلوي يمينًا ويسارًا دون تحريك الحوض كثيرًا."},
+ {id:"wall-slides",name:"Wall Slides",area:"Shoulders",duration:"10 تكرارات",how:"اسند ظهرك وذراعيك إلى الحائط وحرك الذراعين لأعلى ولأسفل ببطء ضمن مدى مريح."},
+ {id:"ankle-circles",name:"Ankle Circles",area:"Ankles",duration:"10 دوائر لكل اتجاه",how:"ارفع قدمًا قليلًا ولف الكاحل في دوائر هادئة، ثم بدّل القدم."},
+ {id:"glute-bridge-warmup",name:"Glute Bridge",area:"Glutes",duration:"10–12 تكرارًا",how:"استلقِ مع ثني الركبتين والقدمين على الأرض، ارفع الحوض حتى استقامة الجذع ثم انزل بتحكم."},
+ {id:"reverse-lunge",name:"Reverse Lunge",area:"Legs",duration:"6 لكل رجل",how:"خذ خطوة للخلف وانزل بمدى مريح مع ثبات الجذع، ثم ادفع بالأمام للعودة وبدّل الرجل."},
+ {id:"high-knees",name:"Low-Impact High Knees",area:"Full Body",duration:"30–40 ثانية",how:"ارفع الركبتين بالتبادل بوتيرة نشيطة دون قفز، ويمكنك زيادة السرعة تدريجيًا."},
+ {id:"wrist-circles",name:"Wrist Circles",area:"Arms",duration:"20 ثانية لكل اتجاه",how:"مد الذراعين أمامك ولف الرسغين ببطء في دوائر صغيرة ثم اعكس الاتجاه."}
 ];
 const stretchCatalog=[
 {id:"chest-stretch",name:"Doorway Chest Stretch",area:"Chest",duration:"20–30 ثانية لكل جانب",how:"ضع الساعد على إطار باب بزاوية مريحة، وتقدم بالجسم قليلًا حتى تشعر بتمدد خفيف في الصدر. لا تدفع الكتف للألم."},
@@ -86,7 +94,19 @@ const stretchCatalog=[
 {id:"hamstring-stretch",name:"Standing Hamstring Stretch",area:"Legs",duration:"20–30 ثانية لكل رجل",how:"ضع كعب قدم أمامك مع ثني بسيط للركبة، وادفع الحوض للخلف مع ظهر محايد حتى تشعر بتمدد خلف الفخذ."},
 {id:"quad-stretch",name:"Standing Quad Stretch",area:"Legs",duration:"20–30 ثانية لكل رجل",how:"قف مستندًا إلى حائط، أمسك الكاحل خلفك وقرّب الكعب برفق نحو المؤخرة مع ضم الركبتين."},
 {id:"calf-stretch",name:"Wall Calf Stretch",area:"Calves",duration:"20–30 ثانية لكل رجل",how:"ضع يديك على الحائط وأرجع قدمًا للخلف مع بقاء كعبها على الأرض واثنِ الركبة الأمامية."},
-{id:"glute-stretch",name:"Figure-Four Glute Stretch",area:"Glutes",duration:"20–30 ثانية لكل جانب",how:"استلقِ على ظهرك وضع كاحلًا فوق الركبة الأخرى، واسحب الفخذ السفلي نحوك بلطف."}
+{id:"glute-stretch",name:"Figure-Four Glute Stretch",area:"Glutes",duration:"20–30 ثانية لكل جانب",how:"استلقِ على ظهرك وضع كاحلًا فوق الركبة الأخرى، واسحب الفخذ السفلي نحوك بلطف."},
+ {id:"hip-flexor-stretch",name:"Half-Kneeling Hip Flexor Stretch",area:"Hips",duration:"20–30 ثانية لكل جانب",how:"انزل على ركبة واحدة والقدم الأخرى أمامك، شد عضلات البطن وحرّك الحوض للأمام قليلًا دون تقويس أسفل الظهر."},
+ {id:"butterfly-stretch",name:"Butterfly Stretch",area:"Inner Thighs",duration:"20–30 ثانية",how:"اجلس واجمع باطني القدمين معًا، واترك الركبتين تهبطان برفق دون الضغط عليهما."},
+ {id:"adductor-rockback",name:"Adductor Rockback",area:"Inner Thighs",duration:"8 تكرارات لكل جانب",how:"من وضع اليدين والركبتين، مد ساقًا للجانب وارجع بالحوض للخلف ثم للأمام ببطء ضمن مدى مريح."},
+ {id:"cobra-stretch",name:"Cobra Stretch",area:"Abdominals",duration:"15–20 ثانية",how:"استلقِ على البطن وارفع الصدر برفق بالاستناد على اليدين، مع إبقاء الحوض مرتاحًا وتجنب ضغط أسفل الظهر."},
+ {id:"lying-spinal-twist",name:"Supine Spinal Twist",area:"Back",duration:"20–30 ثانية لكل جانب",how:"استلقِ على ظهرك وافتح الذراعين، وأنزل الركبتين المثنيتين إلى جانب واحد مع إبقاء الكتفين قريبين من الأرض."},
+ {id:"side-body-stretch",name:"Standing Side Stretch",area:"Side Body",duration:"20 ثانية لكل جانب",how:"قف وارفع ذراعًا فوق الرأس وامِل بالجذع للجانب الآخر برفق دون الانحناء للأمام."},
+ {id:"neck-side-stretch",name:"Gentle Neck Side Stretch",area:"Neck",duration:"15–20 ثانية لكل جانب",how:"اجلس أو قف باستقامة وأمل الأذن نحو الكتف برفق، دون سحب الرأس باليد أو تدويره بقوة."},
+ {id:"wrist-flexor-stretch",name:"Wrist Flexor Stretch",area:"Forearms",duration:"15–20 ثانية لكل جانب",how:"مد ذراعًا أمامك والكف للأعلى، واسحب الأصابع للخلف برفق باليد الأخرى."},
+ {id:"wrist-extensor-stretch",name:"Wrist Extensor Stretch",area:"Forearms",duration:"15–20 ثانية لكل جانب",how:"مد ذراعًا أمامك والكف للأسفل، واثنِ الرسغ برفق بمساعدة اليد الأخرى."},
+ {id:"overhead-lat-stretch",name:"Overhead Lat Stretch",area:"Back",duration:"20–30 ثانية لكل جانب",how:"ارفع ذراعًا فوق الرأس وامِل بالجذع للجانب المقابل مع إبقاء الحوض ثابتًا."},
+ {id:"seated-glute-stretch",name:"Seated Glute Stretch",area:"Glutes",duration:"20–30 ثانية لكل جانب",how:"اجلس وضع كاحلًا فوق الركبة الأخرى، ومل بالجذع للأمام بظهر مستقيم حتى تشعر بتمدد خفيف."},
+ {id:"standing-calf-soleus",name:"Bent-Knee Calf Stretch",area:"Calves",duration:"20–30 ثانية لكل رجل",how:"قف أمام الحائط وقدّم إحدى القدمين، اثنِ الركبة الخلفية قليلًا مع بقاء الكعب على الأرض لتمديد أسفل السمانة."}
 ];
 function renderPrepLibraries(){
  const ensurePrepHost=(id,title,subtitle,icon)=>{
@@ -100,8 +120,8 @@ function renderPrepLibraries(){
  ensurePrepHost("warmupLibrary","Warm-up","تسخين قبل بداية الحصة","🔥");
  ensurePrepHost("stretchLibrary","Post-Workout Stretching","استطالة وتهدئة بعد الحصة","🧘");
  const renderCards=(hostId,title,subtitle,catalog,bucket,kind)=>{const host=$("#"+hostId);if(!host)return;host.innerHTML='<div class="home-library-head"><div><b>'+title+'</b><small>'+subtitle+'</small></div><span>'+catalog.length+' تمارين</span></div><div class="home-exercise-grid">'+catalog.map(x=>{const image=(data[bucket]||{})[x.id];const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة</span><small>أضف صورة التمرين من هاتفك</small></div>';return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.area+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>المدة المقترحة: '+x.duration+'</small><div class="exercise-image-actions"><label class="image-upload-label" for="'+kind+'-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="'+kind+'-image-'+x.id+'" type="file" accept="image/*" data-routine-image="'+bucket+':'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-routine-image-remove="'+bucket+':'+x.id+'">حذف الصورة</button>':'')+'</div></div></article>'}).join("")+'</div>'};
- renderCards("warmupLibrary","تمارين التسخين قبل التمرين","حوالي 5–8 دقائق — ابدأ بهدوء وزد الحركة تدريجيًا",warmupCatalog,"warmupImages","warmup");
- renderCards("stretchLibrary","تمارين الاستطالة بعد التمرين","حوالي 5–8 دقائق — ثبات هادئ دون نط أو ألم",stretchCatalog,"stretchImages","stretch");
+ renderCards("warmupLibrary","تمارين التسخين قبل التمرين","حوالي 8–10 دقائق — نفس المكتبة للبيت والجيم",warmupCatalog,"warmupImages","warmup");
+ renderCards("stretchLibrary","تمارين الاستطالة بعد التمرين","حوالي 8–12 دقيقة — نفس المكتبة للبيت والجيم، دون نط أو ألم",stretchCatalog,"stretchImages","stretch");
 }
 
 function homeIllustration(ex){
@@ -282,5 +302,5 @@ document.addEventListener("click",e=>{const gymAdd=e.target.closest("[data-gym-a
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=23").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=24").catch(()=>{}));
 render();
