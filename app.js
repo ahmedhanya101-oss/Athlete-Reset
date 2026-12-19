@@ -1,6 +1,6 @@
 const KEY="athlete-reset-v1";
-const initial={exercises:[{id:"bench-press",name:"Bench Press",mode:"Gym",muscle:"Chest",sets:3,reps:12,rest:90}],plans:[],history:[],weight:null,streak:0};
-let data=load(),selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
+const initial={exercises:[{id:"bench-press",name:"Bench Press",mode:"Gym",muscle:"Chest",sets:3,reps:12,rest:90}],plans:[],history:[],weight:null,weightHistory:[],streak:0};
+let data=load();data.weightHistory=data.weightHistory||[];let selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 const $=s=>document.querySelector(s);
@@ -17,7 +17,26 @@ function render(){
  const list=data.exercises.filter(x=>x.mode===selectedMode&&(muscle==="all"||x.muscle===muscle));
  $("#exerciseList").innerHTML=list.length?list.map(x=>`<article class="exercise-item"><div class="exercise-icon">${x.mode==="Gym"?"🏋️":"🤸"}</div><div class="exercise-info"><b>${esc(x.name)}</b><small>${esc(x.muscle)} · ${x.mode} · راحة ${x.rest||90} ثانية</small></div><span class="exercise-meta">${x.sets} × ${x.reps}</span><div class="item-actions"><button class="mini-btn" data-start="${x.id}">ابدأ</button><button class="mini-btn" data-delete="${x.id}">×</button></div></article>`).join(""):'<div class="empty-state"><span>🔎</span><b>مفيش تمارين في القسم ده لسه</b><p>اضغط «تمرين جديد» عشان تضيف أول تمرين.</p></div>';
  $("#planList").innerHTML=data.plans.map(p=>`<article class="exercise-item"><div class="exercise-icon">📋</div><div class="exercise-info"><b>${esc(p.name)}</b><small>${p.mode} · ${p.exerciseIds.length} تمارين</small></div><button class="mini-btn" data-plan="${p.id}">ابدأ الجدول</button></article>`).join("");
- $("#historyList").innerHTML=data.history.length?data.history.slice().reverse().map(h=>`<article class="exercise-item"><div class="exercise-icon">✓</div><div class="exercise-info"><b>${esc(h.title)}</b><small>${new Date(h.date).toLocaleString("ar-EG")}</small></div><span class="exercise-meta">${h.count} تمارين</span></article>`).join(""):'<div class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div>';
+ $("#historyList").innerHTML=data.history.length?data.history.slice().reverse().map(h=>'<article class="exercise-item history-entry"><div class="exercise-icon">✓</div><div class="exercise-info"><b>'+esc(h.title)+'</b><small>'+new Date(h.date).toLocaleString("ar-EG")+'</small>'+((h.details||[]).map(ex=>'<small class="history-detail">'+esc(ex.name)+': '+(ex.sets||[]).map(s=>(s.weight||0)+'kg × '+(s.reps||0)).join(' / ')+'</small>').join(''))+'</div><span class="exercise-meta">'+h.count+' تمارين</span></article>').join(""):'<div class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div>';
+ renderProgress();
+}
+function renderProgress(){
+ const weightItems=(data.weightHistory||[]).slice(-8);
+ $("#weightChart").innerHTML=weightItems.length?renderBars(weightItems.map(x=>({label:new Date(x.date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"}),value:Number(x.weight),unit:"kg"}))):'<p class="empty-hint">سجّل وزنك من زر «تحديث الوزن» لعرض الرسم البياني.</p>';
+ const select=$("#progressExercise"),previous=select.value;
+ select.innerHTML=data.exercises.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join("");
+ if(previous&&data.exercises.some(x=>x.id===previous))select.value=previous;
+ const ex=data.exercises.find(x=>x.id===select.value);
+ if(!ex){$("#strengthSummary").innerHTML='<p class="empty-hint">أضف تمرينًا لبدء متابعة القوة.</p>';$("#strengthChart").innerHTML="";return}
+ const sessions=data.history.map(h=>({date:h.date,sets:(h.details||[]).filter(d=>d.id===ex.id||d.name===ex.name).flatMap(d=>d.sets||[])})).filter(x=>x.sets.length);
+ const points=sessions.map(s=>({label:new Date(s.date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"}),value:Math.max(...s.sets.map(z=>Number(z.weight)||0)),unit:"kg"})).slice(-8);
+ const best=points.length?Math.max(...points.map(x=>x.value)):0;
+ $("#strengthSummary").innerHTML='<div class="strength-stat"><span>أفضل وزن مسجل</span><strong>'+(best?best+" kg":"—")+'</strong><small>'+sessions.length+' حصص مسجلة لهذا التمرين</small></div>';
+ $("#strengthChart").innerHTML=points.length?renderBars(points):'<p class="empty-hint">سجّل حصة لهذا التمرين مع إدخال الأوزان حتى يظهر تطور القوة.</p>';
+}
+function renderBars(points){
+ const max=Math.max(1,...points.map(p=>p.value));
+ return '<div class="bar-chart">'+points.map(p=>'<div class="bar-column"><strong>'+p.value+' '+p.unit+'</strong><div class="bar-track"><i style="height:'+Math.max(5,p.value/max*100)+'%"></i></div><small>'+p.label+'</small></div>').join('')+'</div>';
 }
 function openSession(title,exercises){
  if(!exercises.length)return toast("الجدول ده مفيهوش تمارين");
@@ -66,13 +85,14 @@ $("#workoutForm").addEventListener("submit",e=>{
 $("#addExerciseBtn").onclick=()=>$("#exerciseDialog").showModal();
 $("#createPlanBtn").onclick=()=>{const opts=data.exercises.filter(x=>x.mode===$("#planForm [name=mode]").value);$("#planExercises").innerHTML=opts.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("#planDialog").showModal()};
 $("#planForm [name=mode]").onchange=()=>{$("#planExercises").innerHTML=data.exercises.filter(x=>x.mode===$("#planForm [name=mode]").value).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")};
-$("#weightBtn").onclick=()=>{const v=prompt("اكتب وزنك الحالي بالكيلو:");if(v!==null&&Number(v)>0){data.weight=Number(v);save();toast("تم تحديث الوزن")}};
+$("#weightBtn").onclick=()=>{const v=prompt("اكتب وزنك الحالي بالكيلو:");if(v!==null&&Number(v)>0){data.weight=Number(v);data.weightHistory=data.weightHistory||[];data.weightHistory.push({weight:Number(v),date:new Date().toISOString()});save();toast("تم تسجيل وزنك")}};
 $("#muscleFilter").onchange=render;
 document.querySelectorAll(".mode-card").forEach(b=>b.onclick=()=>{selectedMode=b.dataset.mode;document.querySelectorAll(".mode-card").forEach(x=>x.classList.toggle("selected",x===b));render()});
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["library","plans","history"].forEach(t=>$("#"+t+"View").hidden=t!==b.dataset.tab)});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["library","plans","history","progress"].forEach(t=>$("#"+t+"View").hidden=t!==b.dataset.tab);if(b.dataset.tab==="progress")renderProgress()});
+$("#progressExercise").onchange=renderProgress;
 document.addEventListener("click",e=>{const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=5").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=6").catch(()=>{}));
 render();
