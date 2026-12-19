@@ -302,5 +302,19 @@ document.addEventListener("click",e=>{const gymAdd=e.target.closest("[data-gym-a
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=26").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=27").catch(()=>{}));
+// Independent collapsible controls for the warm-up and stretching sections.
+["warmupSection","stretchSection"].forEach(id=>{
+ const section=document.getElementById(id);
+ if(!section)return;
+ const key="athlete-reset-"+id+"-open";
+ try{
+  const saved=localStorage.getItem(key);
+  if(saved==="true")section.open=true;
+  else if(saved==="false")section.open=false;
+ }catch(error){}
+ section.addEventListener("toggle",()=>{
+  try{localStorage.setItem(key,section.open?"true":"false")}catch(error){}
+ });
+});
 render();
