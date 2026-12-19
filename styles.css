@@ -27,3 +27,7 @@
 .anatomy-labels text{font:700 8px system-ui;fill:#8debe5;text-anchor:middle;letter-spacing:1px}
 .anatomy-arrow{fill:none;stroke:#27c5d5;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:420px){.detailed-art{height:178px}.home-exercise-copy{padding:13px}}
+
+/* Exercise reference-sheet crops */
+.sheet-art{width:100%;aspect-ratio:2.05/1;min-height:150px;background-image:url("./assets/exercises/home-library-sheet.webp");background-repeat:no-repeat;background-size:300% 900%;background-position:var(--sheet-x,0%) var(--sheet-y,0%);border-radius:14px;background-color:#06252b}
+@media(max-width:420px){.sheet-art{min-height:142px}}
