@@ -1,6 +1,6 @@
 const KEY="athlete-reset-v1";
 const initial={exercises:[{id:"bench-press",name:"Bench Press",mode:"Gym",muscle:"Chest",sets:3,reps:12,rest:90}],plans:[],history:[],weight:null,weightHistory:[],streak:0};
-let data=load();data.weightHistory=data.weightHistory||[];let selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
+let data=load();data.weightHistory=data.weightHistory||[];data.homeImages=data.homeImages||{};let selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
 function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 const $=s=>document.querySelector(s);
@@ -54,18 +54,16 @@ function homeIllustration(ex){
  return '<svg class="home-exercise-art detailed-art" viewBox="0 0 360 128" role="img" aria-label="رسم توضيحي لوضعيتي البداية والنهاية لتمرين '+esc(ex.name)+'"><g class="anatomy-panel"><rect x="3" y="3" width="170" height="115" rx="12"/><rect x="187" y="3" width="170" height="115" rx="12"/></g>'+figure(frames[0],12)+figure(frames[1],196)+'<g class="anatomy-labels"><text x="88" y="111">START</text><text x="272" y="111">FINISH</text></g><path class="anatomy-arrow" d="M166 59h26m-8 -7 8 7 -8 7"/></svg>';
 }
 const homeImageTiles={"wide-push-up":2,"incline-push-up":4,"superman":17,"bird-dog":16,"pike-push-up":6,"close-push-up":3,"chair-dip":26,"bodyweight-squat":7,"reverse-lunge":11,"donkey-kick":15,"calf-raise":14,"single-leg-calf":14,"plank":18,"mountain-climber":20,"wall-sit":27};
-function homeSheetArt(id){
- const n=homeImageTiles[id];if(!n)return "";
- const col=(n-1)%3,row=Math.floor((n-1)/3);
- const x=col*50,y=row*12.5;
- return '<div class="home-exercise-art sheet-art" role="img" aria-label="شرح الحركة: '+id+'" style="--sheet-image:url(./assets/exercises/exercise-library-atlas.webp);--sheet-size:300% 900%;--sheet-x:'+x+'%;--sheet-y:'+y+'%"></div>';
-}
 function renderHomeLibrary(){
  const host=$("#homeLibrary");if(!host)return;
  const muscle=$("#muscleFilter").value;
  const items=homeCatalog.filter(x=>muscle==="all"||x.muscle===muscle);
  host.hidden=selectedMode!=="Home";
- host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>تمارين وزن الجسم — اختر العضلة وابدأ</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>'<article class="home-exercise-card">'+(x.id==="push-up"?'<img class="home-exercise-art detailed-art" src="./assets/exercises/push-up.jpg" alt="Push-Up: وضع البداية والنهاية والعضلات المستهدفة" loading="lazy">':(homeSheetArt(x.id)||homeIllustration(x)))+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>').join("")+'</div>';
+ host.innerHTML=selectedMode!=="Home"?"":'<div class="home-library-head"><div><b>مكتبة التمارين المنزلية</b><small>أضف صورتك الخاصة لكل تمرين من هاتفك</small></div><span>'+items.length+' تمرين</span></div><div class="home-exercise-grid">'+items.map(x=>{
+ const image=data.homeImages[x.id];
+ const imageBox=image?'<img class="home-exercise-art personal-exercise-image" src="'+image+'" alt="صورة تمرين '+esc(x.name)+'" loading="lazy">':'<div class="home-exercise-art image-placeholder"><span>لا توجد صورة لهذا التمرين</span><small>يمكنك إضافة صورة من هاتفك</small></div>';
+ return '<article class="home-exercise-card">'+imageBox+'<div class="home-exercise-copy"><span class="home-muscle">'+x.muscle+'</span><b>'+x.name+'</b><p>'+x.how+'</p><small>مقترح: '+x.sets+' مجموعات × '+x.reps+(x.muscle==="Abs"&&["plank","wall-sit"].includes(x.id)?" ثانية":" تكرار")+'</small><em>'+x.tip+'</em><div class="exercise-image-actions"><label class="secondary-btn image-upload-label" for="home-image-'+x.id+'">'+(image?'تغيير الصورة':'＋ أضف صورة من جهازك')+'</label><input class="home-image-input" id="home-image-'+x.id+'" type="file" accept="image/*" data-home-image="'+x.id+'">'+(image?'<button type="button" class="image-remove-btn" data-home-image-remove="'+x.id+'">حذف الصورة</button>':'')+'</div><button class="primary-btn home-add-btn" data-home-add="'+x.id+'">＋ أضف لتماريني</button></div></article>';
+ }).join("")+'</div>';
 }
 function render(){
  $("#exerciseCount").textContent=data.exercises.length;
@@ -169,9 +167,36 @@ document.addEventListener("click",e=>{
  if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
 },true);
 
+document.addEventListener("change",e=>{
+ const input=e.target.closest("[data-home-image]");
+ if(!input||!input.files||!input.files[0])return;
+ const file=input.files[0];
+ if(!file.type.startsWith("image/")){toast("اختار ملف صورة صالح");return}
+ if(file.size>12*1024*1024){toast("حجم الصورة كبير؛ اختار صورة أقل من 12 ميجابايت");input.value="";return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const maxW=960,maxH=640,scale=Math.min(1,maxW/img.width,maxH/img.height);
+   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const dataUrl=canvas.toDataURL("image/jpeg",0.78);
+   data.homeImages=data.homeImages||{};data.homeImages[input.dataset.homeImage]=dataUrl;
+   try{save();toast("تم حفظ صورة التمرين على جهازك")}catch(err){delete data.homeImages[input.dataset.homeImage];toast("مساحة التخزين غير كافية؛ جرّب صورة أصغر")}
+  };
+  img.onerror=()=>toast("تعذر قراءة الصورة");
+  img.src=reader.result;
+ };
+ reader.onerror=()=>toast("تعذر فتح الصورة");
+ reader.readAsDataURL(file);
+});
+document.addEventListener("click",e=>{
+ const remove=e.target.closest("[data-home-image-remove]");
+ if(remove&&confirm("تحذف الصورة الخاصة بهذا التمرين؟")){delete data.homeImages[remove.dataset.homeImageRemove];save();toast("تم حذف الصورة")}
+});
 document.addEventListener("click",e=>{const add=e.target.closest("[data-home-add]");if(add){const x=homeCatalog.find(v=>v.id===add.dataset.homeAdd);if(x&&!data.exercises.some(v=>v.id==="home-"+x.id)){data.exercises.push({id:"home-"+x.id,name:x.name,mode:"Home",muscle:x.muscle,sets:x.sets,reps:x.reps,rest:x.rest,how:x.how});save();toast("تمت إضافة التمرين لقائمتك")}else if(x)toast("التمرين موجود بالفعل في قائمتك")}const d=e.target.closest("[data-delete]");if(d&&confirm("تحذف التمرين؟")){data.exercises=data.exercises.filter(x=>x.id!==d.dataset.delete);save()}const s=e.target.closest("[data-start]");if(s){const x=data.exercises.find(x=>x.id===s.dataset.start);openSession(x.name,[x])}const p=e.target.closest("[data-plan]");if(p){const plan=data.plans.find(x=>x.id===p.dataset.plan);openSession(plan.name,plan.exerciseIds.map(id=>data.exercises.find(x=>x.id===id)).filter(Boolean))}if(e.target.matches("[data-rest]"))startRestTimer(+e.target.dataset.rest);if(e.target.id==="pauseRest")pauseOrResumeRest();if(e.target.id==="skipRest")skipRestTimer();if(e.target.matches("[data-close]"))e.target.closest("dialog").close()});
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=9").catch(()=>{}));
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=18").catch(()=>{}));
 render();
