@@ -83,3 +83,6 @@
 .home-exercise-art.personal-exercise-image{object-fit:contain;padding:8px}
 .exercise-photo-unavailable{height:220px;display:grid;place-items:center;padding:20px;text-align:center;color:#9bb4b8;background:#0b2028;border-radius:13px;font-size:12px}
 @media(max-width:420px){.home-exercise-art,.exercise-photo-unavailable{height:210px;max-height:210px}}
+
+/* v33 personal workout builder */
+.personal-exercise-row{align-items:center;gap:10px;flex-wrap:wrap}.exercise-thumb{width:64px;height:64px;object-fit:cover;border-radius:11px;background:#071b20;border:1px solid var(--line)}.personal-exercise-row .exercise-info{flex:1 1 110px}.personal-exercise-row .item-actions{margin-inline-start:auto;flex-wrap:wrap}.dialog input[type=file]{padding:9px;background:#10252d;border:1px dashed #39727a;border-radius:10px;color:var(--muted)}
