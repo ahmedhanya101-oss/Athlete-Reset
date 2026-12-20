@@ -166,7 +166,8 @@ function renderProgress(){
  const sessions=data.history.map(h=>({date:h.date,sets:(h.details||[]).filter(d=>d.id===ex.id||d.name===ex.name).flatMap(d=>d.sets||[]).filter(z=>z.done!==false)})).filter(x=>x.sets.length);
  const points=sessions.map(s=>({label:new Date(s.date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"}),value:Math.max(...s.sets.map(z=>Number(z.weight)||0)),unit:"kg"})).slice(-8);
  const best=points.length?Math.max(...points.map(x=>x.value)):0;
- const totalVolume=sessions.reduce((n,s)=>n+s.sets.reduce((m,z)=>m+(Number(z.weight)||0)*(Number(z.reps)||0),0),0),bestReps=points.length?Math.max(...sessions.flatMap(s=>s.sets.map(z=>Number(z.reps)||0))):0;\n $("#strengthSummary").innerHTML='<div class="strength-stat"><span>أفضل وزن مسجل</span><strong>'+(best?best+" kg":"—")+'</strong><small>'+sessions.length+' حصص · أعلى تكرارات في مجموعة '+bestReps+'</small></div><div class="strength-stat"><span>إجمالي حجم التدريب</span><strong>'+Math.round(totalVolume).toLocaleString("en-US")+' kg</strong><small>مجموع الوزن × التكرارات للمجموعات المكتملة</small></div>';
+ const totalVolume=sessions.reduce((n,s)=>n+s.sets.reduce((m,z)=>m+(Number(z.weight)||0)*(Number(z.reps)||0),0),0),bestReps=points.length?Math.max(...sessions.flatMap(s=>s.sets.map(z=>Number(z.reps)||0))):0;
+ $("#strengthSummary").innerHTML='<div class="strength-stat"><span>أفضل وزن مسجل</span><strong>'+(best?best+" kg":"—")+'</strong><small>'+sessions.length+' حصص · أعلى تكرارات في مجموعة '+bestReps+'</small></div><div class="strength-stat"><span>إجمالي حجم التدريب</span><strong>'+Math.round(totalVolume).toLocaleString("en-US")+' kg</strong><small>مجموع الوزن × التكرارات للمجموعات المكتملة</small></div>';
  $("#strengthChart").innerHTML=points.length?renderBars(points):'<p class="empty-hint">سجّل حصة لهذا التمرين مع إدخال الأوزان حتى يظهر تطور القوة.</p>';
 }
 function renderBars(points){
