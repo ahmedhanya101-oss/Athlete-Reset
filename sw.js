@@ -1,5 +1,5 @@
-const CACHE="athlete-reset-cache-v32";
-const SHELL=["./","./index.html","./styles.css?v=32","./app.js?v=32","./manifest.webmanifest","./icon.svg"];
+const CACHE="athlete-reset-cache-v33";
+const SHELL=["./","./index.html","./styles.css?v=33","./app.js?v=33","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  await Promise.allSettled(SHELL.map(path=>cache.add(path)));
