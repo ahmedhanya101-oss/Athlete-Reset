@@ -280,7 +280,11 @@ document.addEventListener("click",e=>{const wd=e.target.closest("[data-week-day]
 $("#todayDate").textContent=new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"short"});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
 $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#installBtn").hidden=true}else toast("من قائمة المتصفح اختار إضافة إلى الشاشة الرئيسية")};
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=36").catch(()=>{}));
+if("serviceWorker" in navigator){
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing)return;refreshing=true;window.location.reload()});
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=37",{updateViaCache:"none"}).then(reg=>reg.update()).catch(err=>console.error("Service worker update:",err)));
+}
 // Independent collapsible controls for the warm-up and stretching sections.
 ["warmupSection","stretchSection"].forEach(id=>{
  const section=document.getElementById(id);
