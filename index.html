@@ -7,7 +7,7 @@
   <meta name="description" content="ATHLETE RESET — خطوتك الأولى للعودة إلى الرياضة وبناء القوة.">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=32">
+  <link rel="stylesheet" href="./styles.css?v=33">
   <title>ATHLETE RESET — عودة الرياضي</title>
 </head>
 <body>
@@ -30,14 +30,11 @@
       <button class="mode-card gym selected" data-mode="Gym"><span class="mode-icon">🏋️</span><span class="mode-title">Gym Mode</span><small>أجهزة وأوزان حرة</small><b>اختيار الجيم ↗</b></button>
       <button class="mode-card home" data-mode="Home"><span class="mode-icon">🏠</span><span class="mode-title">Home Mode</span><small>تمارين وزن الجسم والمنزل</small><b>اختيار المنزل ↗</b></button>
     </section>
-    <details class="prep-section prep-collapsible" id="warmupSection" open><summary class="prep-section-title"><span>🔥</span><div><b>Warm-up | التسخين</b><small>قبل تمرين البيت أو الجيم</small></div><span class="prep-toggle-icon" aria-hidden="true"></span></summary><div class="prep-section-content" id="warmupLibrary"></div></details>
-    <details class="prep-section prep-collapsible" id="stretchSection" open><summary class="prep-section-title"><span>🧘</span><div><b>Stretching | الاستطالة</b><small>بعد تمرين البيت أو الجيم</small></div><span class="prep-toggle-icon" aria-hidden="true"></span></summary><div class="prep-section-content" id="stretchLibrary"></div></details>
     <section class="panel" id="workoutPanel">
       <div class="section-head compact"><div><p class="eyebrow">WORKOUT BUILDER</p><h2>تمارينك وجداولك</h2></div><button class="outline-btn" id="addExerciseBtn">＋ تمرين جديد</button></div>
-      <div class="tabs" role="tablist"><button class="tab active" data-tab="library">مكتبة التمارين</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="progress">تقدمي</button></div>
+      <div class="tabs" role="tablist"><button class="tab active" data-tab="library">تماريني</button><button class="tab" data-tab="plans">جداولي</button><button class="tab" data-tab="history">السجل</button><button class="tab" data-tab="progress">تقدمي</button></div>
       <div id="libraryView">
         <div class="filter-row"><span class="muted">تمارين <b id="exerciseCount">0</b></span><select id="muscleFilter" aria-label="تصفية حسب العضلة"><option value="all">كل العضلات</option><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Legs</option><option>Abs</option><option>Full Body</option><option>Glutes</option><option>Calves</option><option>Forearms</option></select></div>
-        <div id="homeLibrary" hidden></div><div id="gymLibrary" hidden></div>
         <div id="exerciseList" class="exercise-list"></div>
       </div>
       <div id="plansView" hidden><div class="empty-state"><span>📋</span><b>أنشئ أول جدول تدريبي</b><p>اجمع تمارينك في جدول تقدر تستخدمه وتعدله في أي وقت.</p><button class="primary-btn" id="createPlanBtn">إنشاء جدول</button></div><div id="planList"></div></div>
@@ -52,17 +49,18 @@
       <div class="dialog-head"><div><p class="eyebrow">MY EXERCISES</p><h2>إضافة تمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div>
       <label>اسم التمرين<input name="name" required placeholder="مثال: Bench Press"></label>
       <label>مكان التمرين<select name="mode"><option>Gym</option><option>Home</option></select></label>
-      <label>العضلة المستهدفة<select name="muscle"><option>Chest</option><option>Back</option><option>Shoulders</option><option>Arms</option><option>Legs</option><option>Abs</option><option>Full Body</option></select></label>
+      <label>العضلة المستهدفة<input name="muscle" required placeholder="مثال: Chest / صدر"></label>
       <div class="two-fields"><label>المجموعات<input name="sets" type="number" min="1" max="20" value="3" required></label><label>التكرارات<input name="reps" type="number" min="1" max="100" value="12" required></label></div>
       <label>الراحة (ثانية)<input name="rest" type="number" min="0" max="600" value="90"></label>
+      <label>صورة التمرين (اختياري)<input name="image" type="file" accept="image/*"></label>
       <button class="primary-btn full" type="submit">حفظ التمرين</button>
     </form>
   </dialog>
   <dialog id="planDialog" class="dialog">
-    <form id="planForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">WORKOUT PLANS</p><h2>إنشاء جدول</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>اسم الجدول<input name="name" required placeholder="مثال: Push Day"></label><label>المكان<select name="mode"><option>Gym</option><option>Home</option></select></label><label>اختر التمارين<select name="exercises" id="planExercises" multiple size="6"></select></label><small class="muted">اضغط مطولًا أو استخدم Ctrl لاختيار أكثر من تمرين.</small><button class="primary-btn full" type="submit">حفظ الجدول</button></form>
+    <form id="planForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">WORKOUT PLANS</p><h2>إنشاء جدول</h2></div><button type="button" class="close-btn" data-close>×</button></div><label>اسم الجدول<input name="name" required placeholder="مثال: Push Day"></label><label>المكان<select name="mode"><option>Gym</option><option>Home</option></select></label><label>اليوم<select name="day"><option value="">بدون تحديد</option><option>السبت</option><option>الأحد</option><option>الإثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option></select></label><label>اختر التمارين<select name="exercises" id="planExercises" multiple size="6"></select></label><small class="muted">اضغط مطولًا أو استخدم Ctrl لاختيار أكثر من تمرين.</small><button class="primary-btn full" type="submit">حفظ الجدول</button></form>
   </dialog>
   <dialog id="workoutDialog" class="dialog"><form id="workoutForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow">TRAINING SESSION</p><h2 id="sessionTitle">تسجيل التمرين</h2></div><button type="button" class="close-btn" data-close>×</button></div><div id="restTimer" class="rest-timer" hidden><div>وقت الراحة المتبقي</div><strong id="restValue">90s</strong><div class="timer-actions"><button type="button" id="pauseRest" class="mini-btn">إيقاف مؤقت</button><button type="button" id="skipRest" class="mini-btn">تخطي الراحة</button></div></div><div id="sessionExercises"></div><button class="primary-btn full" type="submit">إنهاء الحصة وحفظها</button></form></dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="./app.js?v=32"></script>
+  <script src="./app.js?v=33"></script>
 </body>
 </html>
