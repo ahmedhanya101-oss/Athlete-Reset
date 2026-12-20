@@ -89,3 +89,5 @@
 
 /* v34 mobile-first personal exercise and plan editing */
 .plan-exercise-choices{display:grid;gap:8px;max-height:240px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:#0a1c22}.plan-exercise-choice{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:9px;padding:10px;border-radius:9px;background:#10252d;cursor:pointer}.plan-exercise-choice input,.remove-image-option input{width:18px;height:18px;accent-color:#31c7b0}.plan-exercise-choice span{font-weight:650}.plan-exercise-choice small{color:var(--muted)}.plan-no-exercises{padding:8px}.remove-image-option{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}
+
+.field-label{display:grid;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
