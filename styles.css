@@ -75,3 +75,11 @@
 .anat-midline{fill:none;stroke:#6c8581;stroke-width:.8;stroke-dasharray:2 2}
 .anat-caption{fill:#b8d5cf;font-size:7px;font-weight:700;text-anchor:middle;letter-spacing:1px}
 .anat-target-label{fill:#ffab88;font-size:6px;font-weight:700;text-anchor:middle;letter-spacing:1px}
+
+
+/* v31 — replace crude body icons with clear exercise reference imagery */
+.home-exercise-art{display:block;width:100%;height:220px;max-height:220px;object-fit:contain;object-position:center;background:linear-gradient(145deg,#0b2028,#102e37);padding:12px;border-radius:13px;image-rendering:auto}
+.home-exercise-art.exercise-reference-photo{object-fit:contain;padding:10px;background:radial-gradient(ellipse at 50% 55%,#173943 0%,#091920 75%)}
+.home-exercise-art.personal-exercise-image{object-fit:contain;padding:8px}
+.exercise-photo-unavailable{height:220px;display:grid;place-items:center;padding:20px;text-align:center;color:#9bb4b8;background:#0b2028;border-radius:13px;font-size:12px}
+@media(max-width:420px){.home-exercise-art,.exercise-photo-unavailable{height:210px;max-height:210px}}
