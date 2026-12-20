@@ -198,7 +198,7 @@ $("#workoutForm").addEventListener("submit",e=>{
  $("#workoutDialog").close();save();toast("عاش! تم تسجيل الحصة 💪")
 });
 $("#addExerciseBtn").onclick=()=>{delete $("#exerciseForm").dataset.editId;$("#exerciseForm").reset();$("#exerciseDialog h2").textContent="إضافة تمرين";$("#exerciseDialog").showModal()};
-$("#createPlanBtn").onclick=()=>{const opts=data.exercises.filter(x=>x.mode===$("#planForm [name=mode]").value);$("#planExercises").innerHTML=opts.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("#planDialog").showModal()};
+$("#createPlanBtn").onclick=()=>{const f=$("#planForm");delete f.dataset.editId;f.reset();$("#planDialog h2").textContent="إنشاء جدول";const opts=data.exercises.filter(x=>x.mode===f.elements.mode.value);$("#planExercises").innerHTML=opts.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("");$("#planDialog").showModal()};
 $("#planForm [name=mode]").onchange=()=>{$("#planExercises").innerHTML=data.exercises.filter(x=>x.mode===$("#planForm [name=mode]").value).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")};
 $("#weightBtn").onclick=()=>{const v=prompt("اكتب وزنك الحالي بالكيلو:");if(v!==null&&Number(v)>0){data.weight=Number(v);data.weightHistory=data.weightHistory||[];data.weightHistory.push({weight:Number(v),date:new Date().toISOString()});save();toast("تم تسجيل وزنك")}};
 $("#muscleFilter").onchange=render;
