@@ -215,6 +215,9 @@ $("#workoutForm").addEventListener("submit",e=>{
  $("#workoutDialog").close();save();toast("عاش! تم تسجيل الحصة 💪")
 });
 $("#addExerciseBtn").onclick=()=>{delete $("#exerciseForm").dataset.editId;$("#exerciseForm").reset();$("#exerciseDialog h2").textContent="إضافة تمرين";$("#exerciseDialog").showModal()};
+$("#weekPrev").onclick=()=>{weekOffset--;selectedWeekDate="";renderWeeklySchedule()};
+$("#weekNext").onclick=()=>{weekOffset++;selectedWeekDate="";renderWeeklySchedule()};
+$("#weekToday").onclick=()=>{weekOffset=0;selectedWeekDate=localDateKey(new Date());renderWeeklySchedule()};
 $("#createPlanBtn").onclick=()=>{const f=$("#planForm");delete f.dataset.editId;f.reset();$("#planDialog h2").textContent="إنشاء جدول";renderPlanExerciseChoices();$("#planDialog").showModal()};
 function renderPlanExerciseChoices(selected=[]){const mode=$("#planForm [name=mode]").value,items=data.exercises.filter(x=>x.mode===mode),host=$("#planExercises");host.innerHTML=items.length?items.map(x=>`<label class="plan-exercise-choice"><input type="checkbox" name="planExercise" value="${x.id}" ${selected.includes(x.id)?"checked":""}><span>${esc(x.name)}</span><small>${esc(x.muscle)}</small></label>`).join(""):'<p class="muted plan-no-exercises">أضف تمارين من نفس المكان أولًا.</p>'}
  function selectedPlanExerciseIds(){return [...document.querySelectorAll('input[name="planExercise"]:checked')].map(x=>x.value)}
