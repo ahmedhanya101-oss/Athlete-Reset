@@ -1,7 +1,8 @@
 const KEY="athlete-reset-v1";
 const initial={exercises:[],plans:[],history:[],weight:null,weightHistory:[],streak:0};
 let data=load();data.weightHistory=data.weightHistory||[];let weekOffset=0,selectedWeekDate=localDateKey(new Date());data.homeImages=data.homeImages||{};data.gymImages=data.gymImages||{};let selectedMode="Gym",installPrompt=null,activeExercises=[],restInterval=null,restRemaining=0,restPaused=false;
-function localDateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}\nfunction load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
+function localDateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`}
+function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return structuredClone(initial)}}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -136,7 +137,7 @@ function render(){
  const list=data.exercises.filter(x=>x.mode===selectedMode&&(muscle==="all"||x.muscle===muscle));
  $("#exerciseList").innerHTML=list.length?list.map(x=>`<article class="exercise-item personal-exercise-row">${x.image?`<img class="exercise-thumb" src="${x.image}" alt="صورة ${esc(x.name)}">`:'<div class="exercise-icon">＋</div>'}<div class="exercise-info"><b>${esc(x.name)}</b><small>${esc(x.muscle)} · ${x.mode} · راحة ${x.rest||90} ثانية</small></div><span class="exercise-meta">${x.sets} × ${x.reps}</span><div class="item-actions"><button class="mini-btn" data-start="${x.id}">ابدأ</button><button class="mini-btn" data-edit-exercise="${x.id}">تعديل</button><button class="mini-btn" data-delete="${x.id}">حذف</button></div></article>`).join(""):'<div class="empty-state"><span>🏋️</span><b>لسه مفيش تمارين مضافة</b><p>ابدأ بإضافة تمارينك بنفسك، وارفع صورة توضح أداء كل تمرين.</p></div>';
  $("#planList").innerHTML=data.plans.length?data.plans.map(p=>`<article class="exercise-item"><div class="exercise-icon">📋</div><div class="exercise-info"><b>${esc(p.name)}</b><small>${p.mode} · ${esc(p.day||"بدون يوم محدد")} · ${(p.exerciseIds||[]).length} تمارين</small></div><div class="item-actions"><button class="mini-btn" data-plan="${p.id}">ابدأ الجدول</button><button class="mini-btn" data-edit-plan="${p.id}">تعديل</button><button class="mini-btn" data-delete-plan="${p.id}">حذف</button></div></article>`).join(""):'<div class="empty-state"><span>📅</span><b>مفيش جداول لسه</b><p>أنشئ جدولًا وحدد اليوم والتمارين المناسبة له.</p></div>';
- $("#historyList").innerHTML=data.history.length?data.history.slice().reverse().map(h=>'<article class="exercise-item history-entry"><div class="exercise-icon">✓</div><div class="exercise-info"><b>'+esc(h.title)+'</b><small>'+new Date(h.date).toLocaleString("ar-EG")+'</small>'+((h.details||[]).map(ex=>'<small class="history-detail">'+esc(ex.name)+': '+(ex.sets||[]).map(s=>(s.weight||0)+'kg × '+(s.reps||0)).join(' / ')+'</small>').join(''))+'</div><span class="exercise-meta">'+h.count+' تمارين</span></article>').join(""):'<div class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div>';
+ $("#historyList").innerHTML=data.history.length?data.history.slice().reverse().map(h=>{const sets=(h.details||[]).flatMap(x=>x.sets||[]),done=sets.filter(x=>x.done!==false),volume=done.reduce((n,x)=>n+(Number(x.weight)||0)*(Number(x.reps)||0),0);return '<article class="exercise-item history-entry"><div class="exercise-icon">✓</div><div class="exercise-info"><b>'+esc(h.title)+'</b><small>'+new Date(h.date).toLocaleString("ar-EG")+'</small><small class="history-detail">'+done.length+' مجموعة مكتملة · حجم التدريب '+Math.round(volume).toLocaleString("en-US")+' kg</small>'+((h.details||[]).map(ex=>'<small class="history-detail">'+esc(ex.name)+': '+(ex.sets||[]).map(s=>(s.weight||0)+'kg × '+(s.reps||0)+(s.done===false?" (لم تكتمل)":"")).join(' / ')+'</small>').join(''))+'</div><span class="exercise-meta">'+h.count+' تمارين</span></article>'}).join(""):'<div class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div>';
  renderProgress();
  renderWeeklySchedule();
 }
@@ -153,7 +154,8 @@ function renderWeeklySchedule(){
  $("#weekDays").innerHTML=days.map(d=>`<button type="button" class="week-day ${d.key===selected.key?"selected":""} ${d.key===localDateKey(new Date())?"today":""}" data-week-day="${d.key}"><b>${d.name}</b><strong>${d.date.getDate()}</strong><small>${d.plans.length?d.done.length+"/"+d.plans.length+" مكتمل":"راحة"}</small></button>`).join("");
  $("#weekDayDetails").innerHTML=selected.plans.length?selected.plans.map(p=>{const complete=data.history.some(x=>x.title===p.name&&localDateKey(new Date(x.date))===selected.key);return `<article class="week-plan-card"><div class="week-plan-status">${complete?"✓":"○"}</div><div class="week-plan-copy"><b>${esc(p.name)}</b><small>${p.mode} · ${(p.exerciseIds||[]).length} تمارين</small></div><button type="button" class="mini-btn" data-week-plan="${p.id}">${complete?"إعادة الحصة":"ابدأ الحصة"}</button></article>`}).join(""):'<div class="empty-state week-rest"><span>🌿</span><b>يوم راحة</b><p>لا يوجد جدول محدد لهذا اليوم. الراحة جزء من التطور.</p></div>';
 }
-\nfunction renderProgress(){
+
+function renderProgress(){
  const weightItems=(data.weightHistory||[]).slice(-8);
  $("#weightChart").innerHTML=weightItems.length?renderBars(weightItems.map(x=>({label:new Date(x.date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"}),value:Number(x.weight),unit:"kg"}))):'<p class="empty-hint">سجّل وزنك من زر «تحديث الوزن» لعرض الرسم البياني.</p>';
  const select=$("#progressExercise"),previous=select.value;
@@ -161,10 +163,10 @@ function renderWeeklySchedule(){
  if(previous&&data.exercises.some(x=>x.id===previous))select.value=previous;
  const ex=data.exercises.find(x=>x.id===select.value);
  if(!ex){$("#strengthSummary").innerHTML='<p class="empty-hint">أضف تمرينًا لبدء متابعة القوة.</p>';$("#strengthChart").innerHTML="";return}
- const sessions=data.history.map(h=>({date:h.date,sets:(h.details||[]).filter(d=>d.id===ex.id||d.name===ex.name).flatMap(d=>d.sets||[])})).filter(x=>x.sets.length);
+ const sessions=data.history.map(h=>({date:h.date,sets:(h.details||[]).filter(d=>d.id===ex.id||d.name===ex.name).flatMap(d=>d.sets||[]).filter(z=>z.done!==false)})).filter(x=>x.sets.length);
  const points=sessions.map(s=>({label:new Date(s.date).toLocaleDateString("ar-EG",{day:"numeric",month:"short"}),value:Math.max(...s.sets.map(z=>Number(z.weight)||0)),unit:"kg"})).slice(-8);
  const best=points.length?Math.max(...points.map(x=>x.value)):0;
- $("#strengthSummary").innerHTML='<div class="strength-stat"><span>أفضل وزن مسجل</span><strong>'+(best?best+" kg":"—")+'</strong><small>'+sessions.length+' حصص مسجلة لهذا التمرين</small></div>';
+ const totalVolume=sessions.reduce((n,s)=>n+s.sets.reduce((m,z)=>m+(Number(z.weight)||0)*(Number(z.reps)||0),0),0),bestReps=points.length?Math.max(...sessions.flatMap(s=>s.sets.map(z=>Number(z.reps)||0))):0;\n $("#strengthSummary").innerHTML='<div class="strength-stat"><span>أفضل وزن مسجل</span><strong>'+(best?best+" kg":"—")+'</strong><small>'+sessions.length+' حصص · أعلى تكرارات في مجموعة '+bestReps+'</small></div><div class="strength-stat"><span>إجمالي حجم التدريب</span><strong>'+Math.round(totalVolume).toLocaleString("en-US")+' kg</strong><small>مجموع الوزن × التكرارات للمجموعات المكتملة</small></div>';
  $("#strengthChart").innerHTML=points.length?renderBars(points):'<p class="empty-hint">سجّل حصة لهذا التمرين مع إدخال الأوزان حتى يظهر تطور القوة.</p>';
 }
 function renderBars(points){
@@ -176,7 +178,7 @@ function openSession(title,exercises){
  activeExercises=exercises;
  $("#sessionTitle").textContent=title;
  $("#restTimer").hidden=true;
- $("#sessionExercises").innerHTML=exercises.map((x,i)=>`<div class="session-row"><b>${esc(x.name)} · ${x.sets} مجموعات</b><div class="set-list">${Array.from({length:x.sets},(_,j)=>`<div class="set-line"><span>Set ${j+1}</span><label>الوزن kg<input type="number" min="0" step=".5" name="weight-${i}-${j}" placeholder="0"></label><label>التكرارات<input type="number" min="0" name="reps-${i}-${j}" value="${x.reps}"></label><button type="button" class="mini-btn rest-btn" data-rest="${x.rest||90}">راحة ${x.rest||90}s</button></div>`).join("")}</div></div>`).join("");
+ $("#sessionExercises").innerHTML=exercises.map((x,i)=>`<div class="session-row"><b>${esc(x.name)} · ${x.sets} مجموعات</b><div class="set-list">${Array.from({length:x.sets},(_,j)=>`<div class="set-line"><span>Set ${j+1}</span><label class="set-done-label"><input type="checkbox" name="done-${i}-${j}" checked> تمت</label><label>الوزن kg<input type="number" min="0" step=".5" name="weight-${i}-${j}" placeholder="0"></label><label>التكرارات<input type="number" min="0" name="reps-${i}-${j}" value="${x.reps}"></label><button type="button" class="mini-btn rest-btn" data-rest="${x.rest||90}">راحة ${x.rest||90}s</button></div>`).join("")}</div></div>`).join("");
  $("#workoutForm").dataset.ids=exercises.map(x=>x.id).join(",");
  $("#workoutDialog").showModal()
 }
@@ -211,7 +213,7 @@ $("#exerciseForm").addEventListener("submit",e=>{e.preventDefault();const f=e.cu
 $("#planForm").addEventListener("submit",e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),id=f.dataset.editId||crypto.randomUUID(),p={id,name:fd.get("name").trim(),mode:fd.get("mode"),day:fd.get("day"),exerciseIds:selectedPlanExerciseIds()};const i=data.plans.findIndex(x=>x.id===id);if(i>=0)data.plans[i]=p;else data.plans.push(p);delete f.dataset.editId;f.reset();$("#planDialog h2").textContent="إنشاء جدول";$("#planDialog").close();save();toast("تم حفظ الجدول")});
 $("#workoutForm").addEventListener("submit",e=>{
  e.preventDefault();clearInterval(restInterval);restInterval=null;
- const details=activeExercises.map((x,i)=>({id:x.id,name:x.name,sets:Array.from({length:x.sets},(_,j)=>({set:j+1,weight:$('[name="weight-'+i+'-'+j+'"]').value,reps:$('[name="reps-'+i+'-'+j+'"]').value}))}));
+ const details=activeExercises.map((x,i)=>({id:x.id,name:x.name,sets:Array.from({length:x.sets},(_,j)=>({set:j+1,done:$(`[name="done-${i}-${j}"]`).checked,weight:$('[name="weight-'+i+'-'+j+'"]').value,reps:$('[name="reps-'+i+'-'+j+'"]').value}))}));
  data.history.push({id:crypto.randomUUID(),title:$("#sessionTitle").textContent,date:new Date().toISOString(),count:activeExercises.length,details});
  $("#workoutDialog").close();save();toast("عاش! تم تسجيل الحصة 💪")
 });
