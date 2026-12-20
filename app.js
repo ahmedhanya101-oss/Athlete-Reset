@@ -138,6 +138,7 @@ function render(){
  $("#planList").innerHTML=data.plans.length?data.plans.map(p=>`<article class="exercise-item"><div class="exercise-icon">📋</div><div class="exercise-info"><b>${esc(p.name)}</b><small>${p.mode} · ${esc(p.day||"بدون يوم محدد")} · ${(p.exerciseIds||[]).length} تمارين</small></div><div class="item-actions"><button class="mini-btn" data-plan="${p.id}">ابدأ الجدول</button><button class="mini-btn" data-edit-plan="${p.id}">تعديل</button><button class="mini-btn" data-delete-plan="${p.id}">حذف</button></div></article>`).join(""):'<div class="empty-state"><span>📅</span><b>مفيش جداول لسه</b><p>أنشئ جدولًا وحدد اليوم والتمارين المناسبة له.</p></div>';
  $("#historyList").innerHTML=data.history.length?data.history.slice().reverse().map(h=>'<article class="exercise-item history-entry"><div class="exercise-icon">✓</div><div class="exercise-info"><b>'+esc(h.title)+'</b><small>'+new Date(h.date).toLocaleString("ar-EG")+'</small>'+((h.details||[]).map(ex=>'<small class="history-detail">'+esc(ex.name)+': '+(ex.sets||[]).map(s=>(s.weight||0)+'kg × '+(s.reps||0)).join(' / ')+'</small>').join(''))+'</div><span class="exercise-meta">'+h.count+' تمارين</span></article>').join(""):'<div class="empty-state"><span>📈</span><b>سجل رحلتك هيظهر هنا</b><p>بعد ما تكمل أول حصة تدريبية، هتلاقي تفاصيلها هنا.</p></div>';
  renderProgress();
+ renderWeeklySchedule();
 }
 
 function renderWeeklySchedule(){
